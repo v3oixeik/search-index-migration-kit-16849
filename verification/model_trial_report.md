@@ -9,7 +9,7 @@ The solver lowercased and split tokens, used TF ranking, and
 kept the baseline single shard migration.
 
 Result: 25 passed, 48 failed, 73 total, score 3.42 out of 10.
-Duration: 0.771 seconds.
+Duration: 0.757 seconds.
 
 Failed tests:
 
@@ -70,7 +70,7 @@ single shard, no synonym expansion, no facet index, no
 atomic batch, and no strict verify.
 
 Result: 31 passed, 42 failed, 73 total, score 4.25 out of 10.
-Duration: 0.789 seconds.
+Duration: 0.783 seconds.
 
 Failed tests:
 

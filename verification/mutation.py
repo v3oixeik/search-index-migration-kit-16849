@@ -1,7 +1,9 @@
 """AST and source mutation runner.
 
-Creates a temp copy of the repo, applies solution/reference.patch,
-then applies one source mutant at a time and runs the unittest suite.
+Creates a temp copy of the repo, applies solution/reference.patch
+with verification/apply_patch.py (pure Python, no git or patch
+binary), then applies one source mutant at a time and runs the
+unittest suite.
 A mutant is detected when the suite fails. Writes
 verification/mutation_report.json in the repo root given by --root.
 """
@@ -161,11 +163,13 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             for sub in ("workspace", "tests", "solution"):
                 shutil.copytree(os.path.join(root, sub), os.path.join(tmp, sub))
-            proc = subprocess.run(["git", "apply", "solution/reference.patch"],
-                                  cwd=tmp, capture_output=True, text=True)
+            proc = subprocess.run(
+                [sys.executable, os.path.join(root, "verification", "apply_patch.py"),
+                 "--root", tmp, os.path.join(tmp, "solution", "reference.patch")],
+                capture_output=True, text=True)
             if proc.returncode != 0:
                 results.append({"id": mut_id, "description": desc, "detected": False,
-                                "error": "reference patch failed to apply"})
+                                "error": "reference patch failed to apply: " + proc.stderr[:200]})
                 continue
             path = os.path.join(tmp, "workspace", rel)
             text = open(path, encoding="utf-8").read()

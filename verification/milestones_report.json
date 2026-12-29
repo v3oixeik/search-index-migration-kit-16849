@@ -1,4 +1,10 @@
 {
+  "checkpoint_dirs": {
+    "M1": "checkpoints/m1",
+    "M2": "checkpoints/m2",
+    "M3": "checkpoints/m3",
+    "M4": "checkpoints/m4"
+  },
   "checkpoints": [
     "m1",
     "m2",

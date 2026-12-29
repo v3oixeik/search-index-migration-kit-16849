@@ -53,10 +53,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for sub in ("workspace", "tests", "solution"):
             shutil.copytree(os.path.join(root, sub), os.path.join(tmp, sub))
-        proc = subprocess.run(["git", "apply", "solution/reference.patch"],
-                              cwd=tmp, capture_output=True, text=True)
+        proc = subprocess.run(
+            [sys.executable, os.path.join(root, "verification", "apply_patch.py"),
+             "--root", tmp, os.path.join(tmp, "solution", "reference.patch")],
+            capture_output=True, text=True)
         if proc.returncode != 0:
-            print("scale check: reference patch failed to apply", file=sys.stderr)
+            print("scale check: reference patch failed to apply: " + proc.stderr[:200], file=sys.stderr)
             return 1
         sys.path.insert(0, os.path.join(tmp, "workspace"))
         from search_migrate.migrate import build_v2, verify_index

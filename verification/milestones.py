@@ -58,6 +58,12 @@ def main():
 
     dag = json.load(open(os.path.join(root, "milestones", "DAG.json")))
     order = topo(dag["milestones"])
+    for m in dag["milestones"]:
+        cdir = m.get("checkpoint_dir")
+        assert isinstance(cdir, str) and cdir.startswith("checkpoints/m"), (
+            "milestone " + m["id"] + " missing checkpoint_dir checkpoints/mN")
+        assert cdir == "checkpoints/m" + m["id"][1:].lower(), (
+            "milestone " + m["id"] + " checkpoint_dir mismatch: " + str(cdir))
     edges = dag.get("edges", [])
     for src, dst in edges:
         assert order.index(src) < order.index(dst), "edge violates order"
@@ -76,11 +82,16 @@ def main():
         out_text, result, in_text = fn()
         wait_ms = int((time.perf_counter() - start) * 1000)
         stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        in_tok = estimate_tokens(in_text)
+        out_tok = estimate_tokens(out_text)
+        assert isinstance(in_tok, int) and in_tok >= 0
+        assert isinstance(out_tok, int) and out_tok >= 0
+        assert isinstance(wait_ms, int) and wait_ms >= 0
         trace.append({
             "timestamp": stamp,
             "wait_ms": wait_ms,
-            "input_tokens": estimate_tokens(in_text),
-            "output_tokens": estimate_tokens(out_text),
+            "input_tokens": in_tok,
+            "output_tokens": out_tok,
             "milestone_id": mid,
         })
         results[mid] = result
@@ -158,6 +169,7 @@ def main():
         for row in trace:
             handle.write(json.dumps(row, sort_keys=True) + "\n")
     report = {"dag_acyclic": True, "order": order, "edges": edges,
+              "checkpoint_dirs": {m["id"]: m["checkpoint_dir"] for m in dag["milestones"]},
               "milestones": results,
               "note": "input and output token counts are measured estimates from text length in this trial run, not exact model billing counts",
               "checkpoints": ["m1", "m2", "m3", "m4"]}

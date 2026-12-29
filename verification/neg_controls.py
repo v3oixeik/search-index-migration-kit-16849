@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 REF_DIR = "/tmp/neg_ref_cache"
+ROOT_APPLIER = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 
 
 def run_tests(workdir):
@@ -19,8 +20,10 @@ def run_tests(workdir):
 
 
 def apply_patch(workdir, patch_name):
-    proc = subprocess.run(["git", "apply", "solution/" + patch_name],
-                          cwd=workdir, capture_output=True, text=True)
+    applier = os.path.join(ROOT_APPLIER, "apply_patch.py")
+    proc = subprocess.run([sys.executable, applier, "--root", workdir,
+                           os.path.join(workdir, "solution", patch_name)],
+                          capture_output=True, text=True)
     return proc.returncode == 0
 
 
@@ -57,7 +60,9 @@ def main():
         ref = os.path.join(root, "solution")
         # copy only the reference tokenizer over the baseline
         import subprocess as sp
-        sp.run(["git", "apply", "solution/reference.patch"], cwd=tmp, capture_output=True)
+        sp.run([sys.executable, os.path.join(ROOT_APPLIER, "apply_patch.py"),
+                "--root", tmp, os.path.join(tmp, "solution", "reference.patch")],
+               capture_output=True)
         # restore every file except tokenizer to baseline by re-extracting
         # from the root baseline workspace
         for name in ("migrate.py", "query.py", "cli.py"):

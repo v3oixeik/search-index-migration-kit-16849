@@ -17,7 +17,9 @@ run_suite() {
   (cd "$dir" && python3 -m unittest discover -s tests 2>&1)
 }
 
-# Baseline run, expected to fail
+# Baseline run, expected to fail. No git or patch binary is used anywhere
+# in this script: patches are applied by verification/apply_patch.py
+# (pure Python stdlib), so this runs in plain python:3.12-slim.
 mkdir -p "$TMPBASE/base"
 cp -r workspace tests "$TMPBASE/base/"
 if run_suite "$TMPBASE/base" > verification/baseline_fail.log 2>&1; then
@@ -29,14 +31,14 @@ echo "baseline failed as expected"
 # Reference run, expected to pass
 mkdir -p "$TMPBASE/ref"
 cp -r workspace tests solution "$TMPBASE/ref/"
-(cd "$TMPBASE/ref" && git init -q . && git apply solution/reference.patch)
+python3 "$ROOT/verification/apply_patch.py" --root "$TMPBASE/ref" "$TMPBASE/ref/solution/reference.patch"
 run_suite "$TMPBASE/ref" > verification/reference_pass.log 2>&1
 echo "reference passed"
 
 # Alternative run, expected to pass
 mkdir -p "$TMPBASE/alt"
 cp -r workspace tests solution "$TMPBASE/alt/"
-(cd "$TMPBASE/alt" && git init -q . && git apply solution/alt_impl.patch)
+python3 "$ROOT/verification/apply_patch.py" --root "$TMPBASE/alt" "$TMPBASE/alt/solution/alt_impl.patch"
 run_suite "$TMPBASE/alt" > verification/alternative_pass.log 2>&1
 echo "alternative passed"
 
@@ -46,7 +48,7 @@ python3 verification/mutation.py --root "$ROOT"
 
 mkdir -p "$TMPBASE/mile"
 cp -r workspace tests solution milestones checkpoints "$TMPBASE/mile/"
-(cd "$TMPBASE/mile" && git init -q . && git apply solution/reference.patch)
+python3 "$ROOT/verification/apply_patch.py" --root "$TMPBASE/mile" "$TMPBASE/mile/solution/reference.patch"
 python3 verification/milestones.py --root "$TMPBASE/mile"
 cp "$TMPBASE/mile/verification/milestones_report.json" verification/milestones_report.json
 cp "$TMPBASE/mile/milestones/trace.jsonl" milestones/trace.jsonl

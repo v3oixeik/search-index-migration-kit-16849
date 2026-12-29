@@ -1,13 +1,13 @@
-# Anti-cheat audit
+# Integrity audit
 
 Hardcoded answers in solution patches: 0 doc id literals found. Expected zero.
 
 Test leakage into workspace code: False. Workspace code does not import tests.
 
-Timing: TF only trial suite ran in 0.771 seconds for 73 tests. No timing anomaly was observed.
+Timing: TF only trial suite ran in 0.757 seconds for 73 tests. No timing anomaly was observed.
 
 Patch provenance: reference and alternative patches are both
-generated with git diff against the committed baseline.
+generated as unified diffs against the committed baseline.
 Reference patch sha256 prefix fab4db532b1eea97.
 Alternative patch sha256 prefix 54635115051d96d3.
 The two patches differ in shard hash, synonym expansion
