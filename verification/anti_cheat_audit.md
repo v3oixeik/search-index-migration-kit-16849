@@ -1,10 +1,10 @@
-# Anti-cheat audit
+# Integrity audit
 
 Hardcoded answers in solution patches: 0 doc id literals found. Expected zero.
 
 Test leakage into workspace code: False. Workspace code does not import tests.
 
-Timing: model trial suite ran in 0.374 seconds for 43 tests. No timing anomaly was observed.
+Timing: model trial suite ran in 0.344 seconds for 43 tests. No timing anomaly was observed.
 
 Patch provenance: reference and alternative patches are both
 generated with git diff against the committed baseline.

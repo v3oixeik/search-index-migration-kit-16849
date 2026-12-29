@@ -96,3 +96,7 @@ Run `bash verification/run_all.sh` for the full local check.
 
 All tests in `tests/` pass. Baseline fails. Both reference and
 alternative implementations pass the same behavior tests.
+Mutation testing uses at least 24 mutants with detection rate at least
+0.85, where a mutant is detected when the suite fails. Results use
+the keys mutants, detected, undetected, and detection_rate, with
+each result entry carrying detected true or false.

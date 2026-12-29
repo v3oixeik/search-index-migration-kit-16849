@@ -2,7 +2,7 @@
 
 Creates a temp copy of the repo, applies solution/reference.patch,
 then applies one source mutant at a time and runs the unittest suite.
-A mutant is killed when the suite fails. Writes
+A mutant is detected when the suite fails. Writes
 verification/mutation_report.json in the repo root given by --root.
 """
 import argparse
@@ -120,7 +120,7 @@ def main():
     args = parser.parse_args()
     root = os.path.abspath(args.root)
     results = []
-    killed = 0
+    detected = 0
     for mut_id, rel, old, new, desc in MUTANTS:
         with tempfile.TemporaryDirectory() as tmp:
             for sub in ("workspace", "tests", "solution"):
@@ -128,29 +128,29 @@ def main():
             proc = subprocess.run(["git", "apply", "solution/reference.patch"],
                                   cwd=tmp, capture_output=True, text=True)
             if proc.returncode != 0:
-                results.append({"id": mut_id, "description": desc, "killed": False,
+                results.append({"id": mut_id, "description": desc, "detected": False,
                                 "error": "reference patch failed to apply"})
                 continue
             path = os.path.join(tmp, "workspace", rel)
             text = open(path, encoding="utf-8").read()
             if old not in text:
-                results.append({"id": mut_id, "description": desc, "killed": False,
+                results.append({"id": mut_id, "description": desc, "detected": False,
                                 "error": "mutant anchor not found"})
                 continue
             open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
             rc = run_tests(tmp)
-            is_killed = rc != 0
-            killed += 1 if is_killed else 0
-            results.append({"id": mut_id, "description": desc, "killed": is_killed,
+            is_detected = rc != 0
+            detected += 1 if is_detected else 0
+            results.append({"id": mut_id, "description": desc, "detected": is_detected,
                             "returncode": rc})
     total = len(results)
-    rate = killed / total if total else 0.0
-    report = {"mutants": total, "killed": killed, "survived": total - killed,
-              "kill_rate": rate, "results": results}
+    rate = detected / total if total else 0.0
+    report = {"mutants": total, "detected": detected, "undetected": total - detected,
+              "detection_rate": rate, "results": results}
     out = os.path.join(root, "verification", "mutation_report.json")
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, sort_keys=True)
-    print("mutation: " + str(killed) + "/" + str(total) + " killed, rate " + str(round(rate, 4)))
+    print("mutation: " + str(detected) + "/" + str(total) + " detected, detection rate " + str(round(rate, 4)))
     return 0 if rate >= 0.85 else 1
 
 

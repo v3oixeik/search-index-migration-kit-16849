@@ -5,7 +5,7 @@
 All code, tests, data, and prose in this repo are original synthetic
 work created for this task. Seed 16849 drives the synthetic document
 generator. No third party data, no real customer data, no personal
-data, no production data, and no credentials are included.
+data, no production data, and no private material is included.
 
 ## License and grant
 

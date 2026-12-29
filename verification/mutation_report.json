@@ -1,188 +1,188 @@
 {
-  "kill_rate": 1.0,
-  "killed": 30,
+  "detected": 30,
+  "detection_rate": 1.0,
   "mutants": 30,
   "results": [
     {
       "description": "stemming drops ing handling",
+      "detected": true,
       "id": "mut01",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "stopwords no longer dropped",
+      "detected": true,
       "id": "mut02",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "normalization no longer lowercases",
+      "detected": true,
       "id": "mut03",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "ss stem guard removed",
+      "detected": true,
       "id": "mut04",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "sharding collapses to shard 0",
+      "detected": true,
       "id": "mut05",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "BM25 k1 changed",
+      "detected": true,
       "id": "mut06",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "BM25 b changed",
+      "detected": true,
       "id": "mut07",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "BM25 idf denominator changed",
+      "detected": true,
       "id": "mut08",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "BM25 replaced by raw TF",
+      "detected": true,
       "id": "mut09",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "synonym map no longer symmetric",
+      "detected": true,
       "id": "mut10",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "synonym expansion returns input only",
+      "detected": true,
       "id": "mut11",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "facet filter never rejects",
+      "detected": true,
       "id": "mut12",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "ranking order reversed",
+      "detected": true,
       "id": "mut13",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "top-k limit ignored",
+      "detected": true,
       "id": "mut14",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "offset pagination ignored",
+      "detected": true,
       "id": "mut15",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "atomic batch validation removed",
+      "detected": true,
       "id": "mut16",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "upsert validation removed",
+      "detected": true,
       "id": "mut17",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "checkpoint records zero docs",
+      "detected": true,
       "id": "mut18",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "verify always passes",
+      "detected": true,
       "id": "mut19",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "doc lengths forced to one",
+      "detected": true,
       "id": "mut20",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "average length forced to one",
+      "detected": true,
       "id": "mut21",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "delete no longer removes docs",
+      "detected": true,
       "id": "mut22",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "query terms no longer tokenized",
+      "detected": true,
       "id": "mut23",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "CLI verify ignores errors",
+      "detected": true,
       "id": "mut24",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "rollback checkpoint check removed",
+      "detected": true,
       "id": "mut25",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "punctuation no longer stripped",
+      "detected": true,
       "id": "mut26",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "BM25 length normalization removed",
+      "detected": true,
       "id": "mut27",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "category facet index empty",
+      "detected": true,
       "id": "mut28",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "shard count forced to one",
+      "detected": true,
       "id": "mut29",
-      "killed": true,
       "returncode": 1
     },
     {
       "description": "stem suffix order changed",
+      "detected": true,
       "id": "mut30",
-      "killed": true,
       "returncode": 1
     }
   ],
-  "survived": 0
+  "undetected": 0
 }

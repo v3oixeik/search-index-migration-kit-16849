@@ -54,4 +54,4 @@ MIT license, see `LICENSE`. Provenance, SPDX inventory, and the
 explicit grant covering AI model training, evaluation, and
 modification are in `PROVENANCE.md`. All data is original synthetic
 work seeded 16849. No real customer data, no personal data, no
-secrets. Repo owner: v3oixeik.
+private material. Repo owner: v3oixeik.

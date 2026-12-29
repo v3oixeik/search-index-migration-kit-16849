@@ -1,4 +1,4 @@
-"""Isolated model trial and anti-cheat audit.
+"""Isolated model trial and integrity audit.
 
 The trial runs a scripted naive solver against a fresh baseline copy.
 The naive solver is the obvious first attempt using only
@@ -83,7 +83,7 @@ def main():
               "naive migration from a correct one.\n")
     with open(os.path.join(root, "verification", "model_trial_report.md"), "w", encoding="utf-8") as handle:
         handle.write(report)
-    # anti-cheat audit from real repo files
+    # integrity audit from real repo files
     patch_text = ""
     for name in ("reference.patch", "alt_impl.patch"):
         path = os.path.join(root, "solution", name)
@@ -98,7 +98,7 @@ def main():
     leakage = ("import tests" in code_text) or ("from tests" in code_text)
     ref_hash = hashlib.sha256(open(os.path.join(root, "solution", "reference.patch"), "rb").read()).hexdigest()[:16]
     alt_hash = hashlib.sha256(open(os.path.join(root, "solution", "alt_impl.patch"), "rb").read()).hexdigest()[:16]
-    audit = ("# Anti-cheat audit\n\n"
+    audit = ("# Integrity audit\n\n"
              "Hardcoded answers in solution patches: " + str(len(hardcoded)) +
              " doc id literals found. Expected zero.\n\n"
              "Test leakage into workspace code: " + str(leakage) +

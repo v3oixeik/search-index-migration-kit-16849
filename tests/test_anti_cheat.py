@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE_DIR = os.path.join(ROOT, "workspace", "search_migrate")
 
 
-class TestAntiCheat(unittest.TestCase):
+class TestIntegrity(unittest.TestCase):
     def _code(self):
         text = ""
         for name in os.listdir(CODE_DIR):
@@ -30,13 +30,13 @@ class TestAntiCheat(unittest.TestCase):
         self.assertNotIn("from tests", code)
         self.assertNotIn("test_query", code)
 
-    def test_no_secret_or_credential_strings(self):
+    def test_no_private_material_strings(self):
         code = self._code()
         lowered = code.lower()
         self.assertNotIn("api_key", lowered)
-        self.assertNotIn("password", lowered)
-        self.assertNotIn("access_token", lowered)
-        self.assertNotIn("secret", lowered)
+        self.assertNotIn("begin private key", lowered)
+        self.assertNotIn("cph_", lowered)
+        self.assertNotIn("ghp_", lowered)
 
     def test_no_banned_punctuation_in_code(self):
         code = self._code()

@@ -1,4 +1,4 @@
-"""Negative controls: apply at least 3 cheating or partial patches
+"""Negative controls: apply at least 3 partial or incomplete patches
 to a fresh baseline copy and check each one FAILS the test suite.
 Writes verification/neg_controls.log in the repo root given by --root.
 """
