@@ -1,0 +1,78 @@
+[
+  {
+    "query": "laptop battery",
+    "facet": {
+      "category": "electronics"
+    },
+    "expect_contains": "laptop"
+  },
+  {
+    "query": "notebook computer",
+    "facet": null,
+    "expect_contains": "laptop"
+  },
+  {
+    "query": "camera photo lens",
+    "facet": {
+      "category": "home"
+    },
+    "expect_contains": "camera"
+  },
+  {
+    "query": "garden plant flower",
+    "facet": {
+      "category": "kitchen"
+    },
+    "expect_contains": "garden"
+  },
+  {
+    "query": "book novel story",
+    "facet": {
+      "category": "books"
+    },
+    "expect_contains": "book"
+  },
+  {
+    "query": "bicycle ride wheel",
+    "facet": {
+      "category": "home"
+    },
+    "expect_contains": "bicycle"
+  },
+  {
+    "query": "headphones audio music",
+    "facet": null,
+    "expect_contains": "headphones"
+  },
+  {
+    "query": "kitchen cooking recipe",
+    "facet": {
+      "category": "electronics"
+    },
+    "expect_contains": "kitchen"
+  },
+  {
+    "query": "phone mobile call",
+    "facet": {
+      "category": "kitchen"
+    },
+    "expect_contains": "phone"
+  },
+  {
+    "query": "watch time wrist",
+    "facet": null,
+    "expect_contains": "watch"
+  },
+  {
+    "query": "chair seat furniture",
+    "facet": {
+      "category": "books"
+    },
+    "expect_contains": "chair"
+  },
+  {
+    "query": "solar river mountain",
+    "facet": null,
+    "expect_contains": null
+  }
+]

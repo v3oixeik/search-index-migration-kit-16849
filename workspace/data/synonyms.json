@@ -1,0 +1,38 @@
+{
+  "audio": [
+    "headphones"
+  ],
+  "bicycle": [
+    "cycle"
+  ],
+  "book": [
+    "novel"
+  ],
+  "camera": [
+    "photo"
+  ],
+  "cycle": [
+    "bicycle"
+  ],
+  "headphones": [
+    "audio"
+  ],
+  "laptop": [
+    "notebook"
+  ],
+  "mobile": [
+    "phone"
+  ],
+  "notebook": [
+    "laptop"
+  ],
+  "novel": [
+    "book"
+  ],
+  "phone": [
+    "mobile"
+  ],
+  "photo": [
+    "camera"
+  ]
+}

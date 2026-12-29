@@ -1,0 +1,18 @@
+name: search-index-migration-kit
+version: "1.0"
+pid: 16849
+domain: search and recommendation
+kind: large scale migration and upgrade
+difficulty: expert
+language: python
+python: "3.12"
+dependencies: []
+environment:
+  dockerfile: Dockerfile
+  compose: docker-compose.yml
+entrypoint: verification/run_all.sh
+milestones:
+  - M1
+  - M2
+  - M3
+  - M4

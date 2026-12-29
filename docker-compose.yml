@@ -1,0 +1,8 @@
+# One isolated service. No volumes mount tests, solution, or
+# checkpoints over the app. The build copies the repo only.
+services:
+  solve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["bash", "verification/run_all.sh"]
