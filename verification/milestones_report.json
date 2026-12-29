@@ -1,0 +1,66 @@
+{
+  "checkpoints": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "dag_acyclic": true,
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M2",
+      "M4"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "milestones": {
+    "M1": {
+      "docs": 120,
+      "tokens": [
+        "cat",
+        "walk"
+      ]
+    },
+    "M2": {
+      "N": 120,
+      "avgdl": 22.225
+    },
+    "M3": {
+      "query_results": {
+        "bicycle ride wheel": 10,
+        "book novel story": 10,
+        "camera photo lens": 10,
+        "chair seat furniture": 10,
+        "garden plant flower": 10,
+        "headphones audio music": 10,
+        "kitchen cooking recipe": 10,
+        "laptop battery": 10,
+        "notebook computer": 10,
+        "phone mobile call": 10,
+        "solar river mountain": 10,
+        "watch time wrist": 10
+      }
+    },
+    "M4": {
+      "verify_errors": []
+    }
+  },
+  "note": "input and output token counts are measured estimates from text length in this trial run, not exact model billing counts",
+  "order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ]
+}

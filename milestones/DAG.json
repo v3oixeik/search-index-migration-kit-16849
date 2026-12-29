@@ -1,0 +1,1 @@
+{"edges":[["M1","M2"],["M2","M3"],["M2","M4"],["M3","M4"]],"milestones":[{"depends_on":[],"id":"M1","name":"tokenize and v1 load"},{"depends_on":["M1"],"id":"M2","name":"shard and BM25 migrate"},{"depends_on":["M2"],"id":"M3","name":"query facets synonyms incremental"},{"depends_on":["M2","M3"],"id":"M4","name":"atomicity rollback and verify"}]}

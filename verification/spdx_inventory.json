@@ -1,0 +1,30 @@
+{
+  "conclusion": "stdlib only, no copyleft dependencies",
+  "copyleft_hits": [],
+  "dependencies": [],
+  "files_scanned": 48,
+  "imports": [
+    "argparse",
+    "copy",
+    "datetime",
+    "hashlib",
+    "helpers",
+    "index_v1",
+    "json",
+    "math",
+    "migrate",
+    "os",
+    "query",
+    "re",
+    "search_migrate",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "time",
+    "unittest"
+  ],
+  "non_stdlib_imports": [],
+  "python": "3.12",
+  "spdx_license": "MIT"
+}

@@ -1,0 +1,188 @@
+{
+  "kill_rate": 1.0,
+  "killed": 30,
+  "mutants": 30,
+  "results": [
+    {
+      "description": "stemming drops ing handling",
+      "id": "mut01",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "stopwords no longer dropped",
+      "id": "mut02",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "normalization no longer lowercases",
+      "id": "mut03",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "ss stem guard removed",
+      "id": "mut04",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "sharding collapses to shard 0",
+      "id": "mut05",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "BM25 k1 changed",
+      "id": "mut06",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "BM25 b changed",
+      "id": "mut07",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "BM25 idf denominator changed",
+      "id": "mut08",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "BM25 replaced by raw TF",
+      "id": "mut09",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "synonym map no longer symmetric",
+      "id": "mut10",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "synonym expansion returns input only",
+      "id": "mut11",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "facet filter never rejects",
+      "id": "mut12",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "ranking order reversed",
+      "id": "mut13",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "top-k limit ignored",
+      "id": "mut14",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "offset pagination ignored",
+      "id": "mut15",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "atomic batch validation removed",
+      "id": "mut16",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "upsert validation removed",
+      "id": "mut17",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "checkpoint records zero docs",
+      "id": "mut18",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "verify always passes",
+      "id": "mut19",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "doc lengths forced to one",
+      "id": "mut20",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "average length forced to one",
+      "id": "mut21",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "delete no longer removes docs",
+      "id": "mut22",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "query terms no longer tokenized",
+      "id": "mut23",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "CLI verify ignores errors",
+      "id": "mut24",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "rollback checkpoint check removed",
+      "id": "mut25",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "punctuation no longer stripped",
+      "id": "mut26",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "BM25 length normalization removed",
+      "id": "mut27",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "category facet index empty",
+      "id": "mut28",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "shard count forced to one",
+      "id": "mut29",
+      "killed": true,
+      "returncode": 1
+    },
+    {
+      "description": "stem suffix order changed",
+      "id": "mut30",
+      "killed": true,
+      "returncode": 1
+    }
+  ],
+  "survived": 0
+}
