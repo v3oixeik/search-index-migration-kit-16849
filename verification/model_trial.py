@@ -7,7 +7,7 @@ stopwords, TF ranking, single shard. It does not read the reference
 patch or the tests beyond running them as the judge would. Real test
 counts from that run are recorded in verification/model_trial_log.jsonl
 and verification/model_trial_report.md. The audit in
-verification/anti_cheat_audit.md checks hardcoded answers, test
+verification/integrity_audit.md checks hardcoded answers, test
 leakage, timing, and patch provenance from the real repo files.
 """
 import argparse
@@ -114,7 +114,7 @@ def main():
              "both pass the same behavior tests.\n\n"
              "Conclusion: no hardcoded answers, no test leakage, no\n"
              "timing anomaly, and patch provenance is recorded.\n")
-    with open(os.path.join(root, "verification", "anti_cheat_audit.md"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(root, "verification", "integrity_audit.md"), "w", encoding="utf-8") as handle:
         handle.write(audit)
     print("model trial: " + str(passed) + "/" + str(total) + " passed, score " + str(score))
     return 0

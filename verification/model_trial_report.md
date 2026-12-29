@@ -6,7 +6,7 @@ kept the baseline single shard migration. It did not read
 the reference patch.
 
 Result: 17 passed, 26 failed, 43 total, score 3.95 out of 10.
-Duration: 0.344 seconds.
+Duration: 0.345 seconds.
 
 Failed tests:
 

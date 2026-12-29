@@ -1,57 +1,57 @@
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/tokenizer.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/query.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/migrate.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/cli.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/index_v1.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.Rv5GAA5kmk/base/tests/test_anti_cheat.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.Rv5GAA5kmk/base/workspace/search_migrate/__init__.py' mode='r' encoding='utf-8'>
-  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-.....E/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py:62: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphj7okqac/cp.json' mode='w' encoding='utf-8'>
+E/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py:62: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp383hkict/cp.json' mode='w' encoding='utf-8'>
   json.dump({"version": 1, "N": 0}, open(bad, "w"))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-F/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8fyb0hz4/bad.json' mode='w' encoding='utf-8'>
+F/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkkuajzlv/bad.json' mode='w' encoding='utf-8'>
   open(bad, "w").write("garbage")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-F/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0dllpj0t/doc.json' mode='w' encoding='utf-8'>
+F/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbaz6dzws/doc.json' mode='w' encoding='utf-8'>
   json.dump(doc, open(doc_path, "w"))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-E/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpt9qg6scz/bad.json' mode='w' encoding='utf-8'>
+E/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpt8og73qd/bad.json' mode='w' encoding='utf-8'>
   open(bad, "w").write("{not json")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-F....F.FFF.FEFFFFE.F..F.FFF.F.FFFF
+F..../tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/tokenizer.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/query.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/migrate.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/cli.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/index_v1.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/tmp/tmp.pqWIlx7V1T/base/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/base/workspace/search_migrate/__init__.py' mode='r' encoding='utf-8'>
+  text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....F.FFF.FEFFFFE.F..F.FFF.F.FFFF
 ======================================================================
 ERROR: test_build_search_verify_roundtrip (test_cli.TestCLI.test_build_search_verify_roundtrip)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py", line 28, in test_build_search_verify_roundtrip
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py", line 28, in test_build_search_verify_roundtrip
     index = json.load(open(out))
                       ^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpxedwigjd/index.json'
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpr6_63u92/index.json'
 
 ======================================================================
 ERROR: test_upsert_and_delete_via_cli (test_cli.TestCLI.test_upsert_and_delete_via_cli)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py", line 77, in test_upsert_and_delete_via_cli
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py", line 77, in test_upsert_and_delete_via_cli
     self.assertEqual(json.load(open(out))["N"], 121)
                                ^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp0dllpj0t/index.json'
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpbaz6dzws/index.json'
 
 ======================================================================
 ERROR: test_facet_index (test_migrate.TestMigrate.test_facet_index)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 70, in test_facet_index
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 70, in test_facet_index
     self.assertIn("electronics", facets["category"])
                                  ~~~~~~^^^^^^^^^^^^
 KeyError: 'category'
@@ -60,7 +60,7 @@ KeyError: 'category'
 ERROR: test_upsert_new_doc (test_migrate.TestMigrate.test_upsert_new_doc)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 117, in test_upsert_new_doc
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 117, in test_upsert_new_doc
     self.assertIn("doc-999", self.index["facets"]["category"]["electronics"])
                              ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
 KeyError: 'category'
@@ -69,7 +69,7 @@ KeyError: 'category'
 FAIL: test_rollback_bad_checkpoint_fails (test_cli.TestCLI.test_rollback_bad_checkpoint_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py", line 64, in test_rollback_bad_checkpoint_fails
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py", line 64, in test_rollback_bad_checkpoint_fails
     self.assertNotEqual(r.returncode, 0)
 AssertionError: 0 == 0
 
@@ -77,7 +77,7 @@ AssertionError: 0 == 0
 FAIL: test_search_corrupt_index_fails (test_cli.TestCLI.test_search_corrupt_index_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py", line 57, in test_search_corrupt_index_fails
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py", line 57, in test_search_corrupt_index_fails
     self.assertNotEqual(r.returncode, 0)
 AssertionError: 0 == 0
 
@@ -85,7 +85,7 @@ AssertionError: 0 == 0
 FAIL: test_verify_corrupt_fails (test_cli.TestCLI.test_verify_corrupt_fails)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_cli.py", line 43, in test_verify_corrupt_fails
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_cli.py", line 43, in test_verify_corrupt_fails
     self.assertNotEqual(r.returncode, 0)
 AssertionError: 0 == 0
 
@@ -93,7 +93,7 @@ AssertionError: 0 == 0
 FAIL: test_atomic_batch_rollback_on_bad_record (test_migrate.TestMigrate.test_atomic_batch_rollback_on_bad_record)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 126, in test_atomic_batch_rollback_on_bad_record
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 126, in test_atomic_batch_rollback_on_bad_record
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -101,7 +101,7 @@ AssertionError: ValueError not raised
 FAIL: test_bm25_exact_formula (test_migrate.TestMigrate.test_bm25_exact_formula)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 31, in test_bm25_exact_formula
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 31, in test_bm25_exact_formula
     self.assertAlmostEqual(bm25(2, 5, 120, 20, 15.0),
 AssertionError: 2.0 != 3.988441875301053 within 9 places (1.9884418753010529 difference)
 
@@ -109,7 +109,7 @@ AssertionError: 2.0 != 3.988441875301053 within 9 places (1.9884418753010529 dif
 FAIL: test_bm25_matches_index_scores (test_migrate.TestMigrate.test_bm25_matches_index_scores)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 48, in test_bm25_matches_index_scores
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 48, in test_bm25_matches_index_scores
     self.assertAlmostEqual(got, expected_bm25(tf, len(hits), self.index["N"],
 AssertionError: 3.0 != 3.668911972085199 within 9 places (0.668911972085199 difference)
 
@@ -117,7 +117,7 @@ AssertionError: 3.0 != 3.668911972085199 within 9 places (0.668911972085199 diff
 FAIL: test_checkpoint_content (test_migrate.TestMigrate.test_checkpoint_content)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 156, in test_checkpoint_content
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 156, in test_checkpoint_content
     self.assertEqual(data["N"], 120)
 AssertionError: 0 != 120
 
@@ -125,7 +125,7 @@ AssertionError: 0 != 120
 FAIL: test_expand_synonyms_asymmetric_input (test_migrate.TestMigrate.test_expand_synonyms_asymmetric_input)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 63, in test_expand_synonyms_asymmetric_input
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 63, in test_expand_synonyms_asymmetric_input
     self.assertIn("notebook", expand_synonyms(["laptop"], one_way))
 AssertionError: 'notebook' not found in ['laptop']
 
@@ -133,7 +133,7 @@ AssertionError: 'notebook' not found in ['laptop']
 FAIL: test_postings_use_stemmed_tokens (test_migrate.TestMigrate.test_postings_use_stemmed_tokens)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 90, in test_postings_use_stemmed_tokens
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 90, in test_postings_use_stemmed_tokens
     self.assertEqual(toks, ["laptop", "walk"])
 AssertionError: Lists differ: ['laptops', 'walking'] != ['laptop', 'walk']
 
@@ -150,7 +150,7 @@ First differing element 0:
 FAIL: test_shards_partition_and_deterministic (test_migrate.TestMigrate.test_shards_partition_and_deterministic)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 24, in test_shards_partition_and_deterministic
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 24, in test_shards_partition_and_deterministic
     self.assertEqual(len([s for s in shards.values() if s]), 4)
 AssertionError: 1 != 4
 
@@ -158,7 +158,7 @@ AssertionError: 1 != 4
 FAIL: test_synonym_map_symmetric_and_expansion (test_migrate.TestMigrate.test_synonym_map_symmetric_and_expansion)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 52, in test_synonym_map_symmetric_and_expansion
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 52, in test_synonym_map_symmetric_and_expansion
     self.assertIn("notebook", self.index["synonyms"].get("laptop", []))
 AssertionError: 'notebook' not found in []
 
@@ -166,7 +166,7 @@ AssertionError: 'notebook' not found in []
 FAIL: test_upsert_bad_record_raises (test_migrate.TestMigrate.test_upsert_bad_record_raises)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 106, in test_upsert_bad_record_raises
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 106, in test_upsert_bad_record_raises
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -174,7 +174,7 @@ AssertionError: ValueError not raised
 FAIL: test_verify_index_clean_and_corrupt (test_migrate.TestMigrate.test_verify_index_clean_and_corrupt)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_migrate.py", line 165, in test_verify_index_clean_and_corrupt
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_migrate.py", line 165, in test_verify_index_clean_and_corrupt
     self.assertTrue(verify_index(bad))
 AssertionError: [] is not true
 
@@ -182,7 +182,7 @@ AssertionError: [] is not true
 FAIL: test_facet_filter (test_query.TestQuery.test_facet_filter)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_query.py", line 61, in test_facet_filter
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_query.py", line 61, in test_facet_filter
     self.assertEqual(self.index["docs"][doc_id]["category"], "electronics")
 AssertionError: 'kitchen' != 'electronics'
 - kitchen
@@ -193,7 +193,7 @@ AssertionError: 'kitchen' != 'electronics'
 FAIL: test_ranking_matches_exact_bm25 (test_query.TestQuery.test_ranking_matches_exact_bm25)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_query.py", line 45, in test_ranking_matches_exact_bm25
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_query.py", line 45, in test_ranking_matches_exact_bm25
     self.assertAlmostEqual(s1, s2, places=9)
 AssertionError: 5.0 != 9.037525700220097 within 9 places (4.0375257002200975 difference)
 
@@ -201,7 +201,7 @@ AssertionError: 5.0 != 9.037525700220097 within 9 places (4.0375257002200975 dif
 FAIL: test_synonym_recall (test_query.TestQuery.test_synonym_recall)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_query.py", line 54, in test_synonym_recall
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_query.py", line 54, in test_synonym_recall
     self.assertEqual(phone, mobile)
 AssertionError: Items in the first set but not the second:
 'doc-120'
@@ -210,7 +210,7 @@ AssertionError: Items in the first set but not the second:
 FAIL: test_tie_break_doc_id_ascending (test_query.TestQuery.test_tie_break_doc_id_ascending)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_query.py", line 80, in test_tie_break_doc_id_ascending
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_query.py", line 80, in test_tie_break_doc_id_ascending
     self.assertLess(results[i][0], results[i + 1][0])
 AssertionError: 'doc-115' not less than 'doc-026'
 
@@ -218,7 +218,7 @@ AssertionError: 'doc-115' not less than 'doc-026'
 FAIL: test_normalize_lowercases_and_strips_punctuation (test_tokenizer.TestTokenizer.test_normalize_lowercases_and_strips_punctuation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_tokenizer.py", line 9, in test_normalize_lowercases_and_strips_punctuation
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_tokenizer.py", line 9, in test_normalize_lowercases_and_strips_punctuation
     self.assertEqual(normalize("Hello, World!"), "hello world")
 AssertionError: 'Hello, World!' != 'hello world'
 - Hello, World!
@@ -229,7 +229,7 @@ AssertionError: 'Hello, World!' != 'hello world'
 FAIL: test_stem_suffixes (test_tokenizer.TestTokenizer.test_stem_suffixes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_tokenizer.py", line 19, in test_stem_suffixes
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_tokenizer.py", line 19, in test_stem_suffixes
     self.assertEqual(stem("cats"), "cat")
 AssertionError: 'cats' != 'cat'
 - cats
@@ -241,7 +241,7 @@ AssertionError: 'cats' != 'cat'
 FAIL: test_stopwords_dropped (test_tokenizer.TestTokenizer.test_stopwords_dropped)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_tokenizer.py", line 14, in test_stopwords_dropped
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_tokenizer.py", line 14, in test_stopwords_dropped
     self.assertEqual(tokenize("the laptop and the camera"), ["laptop", "camera"])
 AssertionError: Lists differ: ['the', 'laptop', 'and', 'the', 'camera'] != ['laptop', 'camera']
 
@@ -260,7 +260,7 @@ First extra element 2:
 FAIL: test_tokenize_full_sentence (test_tokenizer.TestTokenizer.test_tokenize_full_sentence)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_tokenizer.py", line 32, in test_tokenize_full_sentence
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_tokenizer.py", line 32, in test_tokenize_full_sentence
     self.assertEqual(tokenize("The Cats Are Walking"), ["cat", "walk"])
 AssertionError: Lists differ: ['The', 'Cats', 'Are', 'Walking'] != ['cat', 'walk']
 
@@ -279,7 +279,7 @@ First extra element 2:
 FAIL: test_tokenize_stems_query_terms (test_tokenizer.TestTokenizer.test_tokenize_stems_query_terms)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.Rv5GAA5kmk/base/tests/test_tokenizer.py", line 37, in test_tokenize_stems_query_terms
+  File "/tmp/tmp.pqWIlx7V1T/base/tests/test_tokenizer.py", line 37, in test_tokenize_stems_query_terms
     self.assertEqual(tokenize("laptops batteries"), ["laptop", "batteri"])
 AssertionError: Lists differ: ['laptops', 'batteries'] != ['laptop', 'batteri']
 
@@ -293,6 +293,6 @@ First differing element 0:
 + ['laptop', 'batteri']
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.378s
+Ran 43 tests in 0.382s
 
 FAILED (failures=22, errors=4)
