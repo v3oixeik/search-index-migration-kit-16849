@@ -1,13 +1,13 @@
 {
   "avgdl": 22.0,
-  "build_seconds": 0.066856,
+  "build_seconds": 0.068608,
   "docs_in_repo": false,
   "generated_docs": 2000,
   "index_N": 2000,
   "note": "docs generated at run time in a temp directory from seed 16849, not stored in repo data",
   "query": "laptop battery",
   "query_results": 10,
-  "query_seconds": 0.002719,
+  "query_seconds": 0.002715,
   "query_top_doc": "scale-1960",
   "query_top_k": 10,
   "query_top_score": 2.131342070567377,
@@ -18,6 +18,6 @@
     "2": 479,
     "3": 485
   },
-  "timestamp": "2026-12-29T07:02:05.143460Z",
+  "timestamp": "2026-12-29T07:05:55.981318Z",
   "verify_errors": []
 }

@@ -12,7 +12,7 @@ no synonym expansion, no facet index, no atomic batch, and no
 strict verify. Real test counts from both runs are recorded in
 verification/model_trial_log.jsonl and
 verification/model_trial_report.md. The audit in
-verification/integrity_audit.md checks hardcoded answers, test
+verification/anti_cheat_audit.md checks hardcoded answers, test
 leakage, timing, and patch provenance from the real repo files.
 """
 import argparse
@@ -212,7 +212,7 @@ def main():
     alt_hash = hashlib.sha256(open(os.path.join(root, "solution", "alt_impl.patch"), "rb").read()).hexdigest()[:16]
     total = tf_row["total_tests"]
     duration = str(tf_row["duration_s"])
-    audit = ("# Integrity audit\n\n"
+    audit = ("# Anti-cheat audit\n\n"
              "Hardcoded answers in solution patches: " + str(len(hardcoded)) +
              " doc id literals found. Expected zero.\n\n"
              "Test leakage into workspace code: " + str(leakage) +
@@ -228,7 +228,7 @@ def main():
              "both pass the same behavior tests.\n\n"
              "Conclusion: no hardcoded answers, no test leakage, no\n"
              "timing anomaly, and patch provenance is recorded.\n")
-    with open(os.path.join(root, "verification", "integrity_audit.md"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(root, "verification", "anti_cheat_audit.md"), "w", encoding="utf-8") as handle:
         handle.write(audit)
     print("model trial: TF only " + str(tf_row["passed"]) + "/" + str(total) +
           " passed, stem only " + str(stem_row["passed"]) + "/" + str(total) + " passed")
