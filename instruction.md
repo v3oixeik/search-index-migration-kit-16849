@@ -63,14 +63,205 @@ Code lives in `workspace/search_migrate/` using Python 3.12 stdlib only.
 9. Checkpoint files record version, doc count, sorted doc ids,
    shard sizes, and average length, and verify passes on them.
 
-## Data
+## Data dictionary
 
-`workspace/data/` holds seeded synthetic data with seed 16849.
-`docs.jsonl` has 120 docs with fields id, title, body, category,
-tags, price, updated_at. No real names, no personal data, no real
-customer data. `queries.json` has 12 queries with facet
-expectations. `synonyms.json` maps synonym pairs. `legacy_index.json`
-is the v1 export derived from the docs.
+All data is original synthetic work seeded 16849. No real names, no
+personal data, no real customer data.
+
+### docs.jsonl
+
+One JSON object per line, 120 lines, one doc per line.
+
+- `id`: string, unique doc id, form `doc-001` through `doc-120`.
+  Required, non empty.
+- `title`: string, short title. May be empty. doc-119 has an empty
+  title and a non empty body.
+- `body`: string, document text. May be empty. doc-120 has a non
+  empty title and an empty body. No doc has both fields empty.
+- `category`: string, one of `books`, `electronics`, `home`,
+  `kitchen`, `outdoor`. Each category holds exactly 24 docs.
+- `tags`: list of strings, 3 tags per doc, drawn from topic words
+  and category words.
+- `price`: number, 10.15 to 99.87 in the seeded set. Must be
+  non negative. A negative price makes a record bad.
+- `updated_at`: string, ISO timestamp, for example
+  `2026-01-02T00:00:00Z`.
+
+### queries.json
+
+A JSON list of 12 objects, one per seeded query.
+
+- `query`: string, the query text as typed, for example
+  `laptop battery`.
+- `facet`: object or null. When present it has one key, `category`,
+  with a category value. Null means no facet filter.
+- `expect_contains`: string or null. When present, the top result
+  doc must contain this word in its title or body. Null means no
+  expectation is stated, as in the `solar river mountain` query.
+
+### synonyms.json
+
+A JSON object mapping a term to a list of synonym terms.
+
+- Keys are plain terms, for example `laptop`, `notebook`, `phone`.
+- Values are lists of plain terms, for example `laptop` maps to
+  `notebook` and `notebook` maps to `laptop`.
+- The map in the file is already symmetric for its 6 pairs:
+  laptop and notebook, phone and mobile, book and novel, camera
+  and photo, headphones and audio, bicycle and cycle.
+- The v2 synonym map must be symmetric even when the input map is
+  one way only, and expansion must follow chains transitively:
+  `a` to `b` to `c` expands `a` to `a`, `b`, and `c`.
+
+### legacy_index.json
+
+A JSON object mapping a doc id to a term frequency object.
+
+- Keys are doc ids, for example `doc-001`.
+- Values are objects mapping a raw v1 term to an integer count.
+  v1 terms are raw lowercase split tokens with no stemming and no
+  stopword removal, so `laptops` and `laptop` are distinct v1 terms.
+- The file is derived from docs.jsonl by the generator. It is the
+  v1 export to migrate from, not a v2 answer. Do not copy its raw
+  counts into v2 postings.
+
+## Worked BM25 example
+
+Query `laptop battery`, doc `doc-001`, corpus N 120, average doc
+length avgdl 22.225, doc-001 length 25. Tokenized query terms are
+`laptop` and `battery`. Synonym expansion adds `notebook`, because
+`laptop` maps to `notebook` in synonyms.json. The BM25 constants
+are k1 1.5 and b 0.75, so the length factor for doc-001 is
+1.5 times (0.25 plus 0.75 times 25 divided by 22.225), which is
+1.640466816647919.
+
+Term `laptop`: tf 3, df 12, idf ln(1 plus (120 minus 12 plus 0.5)
+divided by (12 plus 0.5)) = 2.2700619012884857. Score =
+2.2700619012884857 times 3 times 2.5 divided by
+(3 plus 1.640466816647919) = 3.668911972085199.
+
+Term `notebook`: tf 2, df 12, idf 2.2700619012884857. Score =
+2.2700619012884857 times 2 times 2.5 divided by
+(2 plus 1.640466816647919) = 3.117817048774422.
+
+Term `battery`: tf 2, df 23, idf ln(1 plus (120 minus 23 plus 0.5)
+divided by (23 plus 0.5)) = 1.6387901244466276. Score =
+1.6387901244466276 times 2 times 2.5 divided by
+(2 plus 1.640466816647919) = 2.250796679360476.
+
+Total for doc-001 = 3.668911972085199 plus 3.117817048774422 plus
+2.250796679360476 = 9.037525700220097. This total was computed from
+the actual seeded data and verified by running the reference code:
+`search` on the built index returns doc-001 first for
+`laptop battery` with score 9.037525700220097. Docs doc-011,
+doc-021, doc-031, and doc-041 have the same score and the same
+length, so they follow doc-001 in doc id order under the tie break.
+
+Three more exact query totals, verified the same way:
+
+- Query `camera photo lens`, top docs doc-002, doc-012, doc-022,
+  each with score 10.164739169634522. Note `lens` stems to `len`.
+- Query `book novel story`, top docs doc-004, doc-014, doc-024,
+  each with score 10.439170035582528.
+- Query `headphones audio music`, top docs doc-003, doc-013,
+  doc-023, each with score 10.164739169634522. Note `headphones`
+  stems to `headphon`, so the synonym link is reached through
+  the `audio` term, not through the stemmed form.
+
+## Grading rubric
+
+Total 100 points, weights per area:
+
+- Tokenizer, 15 points: lowercase, punctuation strip, stopwords,
+  stemming, ss guard, short word guard.
+- BM25 ranking, 20 points: exact idf, exact tf factor, exact
+  scores to 1e-9, deterministic tie break, top-k, offset.
+- Synonyms, 10 points: symmetric map, expansion, transitive
+  chains, recall for synonym only docs.
+- Facets, 10 points: category index, tag index, exact filter,
+  unknown facet value returns no results.
+- Sharding and idempotency, 10 points: 4 shards, partition,
+  determinism, identical reindex, identical rebuild after delete.
+- Incremental, atomic, checkpoint, verify, 20 points: upsert
+  replace, upsert new, delete, delete of a missing doc, atomic
+  batch rollback, checkpoint content, strict verify.
+- CLI, 10 points: build, search output format, upsert, delete,
+  verify, rollback, nonzero exit on corrupt input.
+- Integrity, 5 points: stdlib only, no hardcoded doc ids or
+  rankings in solution code, no test imports in solution code.
+
+A submission passes when every test in `tests/` passes, the
+baseline fails, and both the reference and the alternative
+implementation pass the same behavior tests.
+
+## Milestones and acceptance criteria
+
+Milestones form a DAG: M1, then M2, then M3, then M4. M2 depends
+on M1. M3 depends on M2. M4 depends on M2 and M3. The replay in
+`verification/milestones.py` checks the DAG is acyclic and runs
+the stages in dependency order.
+
+- M1 tokenize and v1 load. Acceptance: `tokenize` lowercases,
+  strips punctuation, drops stopwords, stems as specified, and
+  keeps `class` unchanged; v1 loading returns the legacy docs
+  and term frequencies unchanged.
+- M2 shard and BM25 migrate. Acceptance: 4 shards partition the
+  120 docs deterministically, postings use stemmed tokens, BM25
+  matches the worked example for doc-001, avgdl is 22.225, and
+  reindexing the same docs yields an identical index.
+- M3 query facets synonyms incremental. Acceptance: every query
+  in queries.json ranks as the exact BM25 ranking, synonym
+  queries return the same doc set as the plain term, facet
+  filters restrict to the facet value, top-k and offset page
+  correctly, upsert replaces and delete removes without losing
+  other docs.
+- M4 atomicity rollback and verify. Acceptance: an atomic batch
+  with one bad record leaves the index unchanged and raises
+  ValueError, a checkpoint records version 2, N 120, sorted doc
+  ids, shard sizes summing to 120, and avgdl 22.225, verify
+  passes on a clean index and fails on a corrupt one, and the
+  CLI verify and rollback commands exit nonzero on bad input.
+
+## Failure modes and what a correct fix must preserve
+
+- Silent recall loss: a fix that drops stemming or stopwords
+  keeps the index building but loses synonym and stemmed matches.
+  A correct fix must keep stemmed postings and stemmed query
+  terms in step.
+- Broken tie break: a fix that sorts by score only leaves ties
+  in insertion order. A correct fix must sort by score descending
+  then doc id ascending, every time.
+- Dropped empty field docs: a fix that skips docs with an empty
+  title or an empty body loses doc-119 or doc-120. A correct fix
+  must keep both docs in docs, shards, and facets, with doc-119
+  length 16 and doc-120 length 5.
+- Corrupt batch midway: a fix that applies records one by one
+  leaves a partial index when a later record is bad. A correct
+  fix must validate every record first, then apply to a copy,
+  then swap the copy in, so the original index is unchanged.
+- Shard drift: a fix that hashes with a salted or random hash
+  changes shard assignment between runs. A correct fix must use
+  a deterministic hash and keep every doc in exactly one shard.
+- Score drift: a fix that changes k1, b, or the idf formula
+  keeps the order roughly right but fails exact scores. A correct
+  fix must keep k1 1.5, b 0.75, and the idf formula in invariant 3.
+- Facet leak: a fix that ignores the facet or matches it loosely
+  returns docs from the wrong category. A correct fix must check
+  the facet exactly, for category and for tag.
+- Verify that always passes: a fix that leaves verify as a stub
+  hides corrupt postings, shard, N, and avgdl errors. A correct
+  fix must recompute postings, doc lengths, shards, N, and avgdl
+  and report every mismatch.
+
+## Time budget
+
+Suggested budget for a solver working from this instruction, 180
+minutes total: read the instruction and data, 20 minutes; fix
+the tokenizer, 20 minutes; fix the migration, 60 minutes; fix
+the query module, 30 minutes; fix the CLI, 20 minutes; run the
+full verification and fix failures, 30 minutes. The scale check
+builds 2000 docs in well under a second and is not part of the
+solver budget.
 
 ## Tasks
 
@@ -96,7 +287,9 @@ Run `bash verification/run_all.sh` for the full local check.
 
 All tests in `tests/` pass. Baseline fails. Both reference and
 alternative implementations pass the same behavior tests.
-Mutation testing uses at least 24 mutants with detection rate at least
-0.85, where a mutant is detected when the suite fails. Results use
-the keys mutants, detected, undetected, and detection_rate, with
-each result entry carrying detected true or false.
+Mutation testing uses at least 40 mutants with detection rate at
+least 0.85, where a mutant is detected when the suite fails.
+Results use the keys mutants, detected, undetected, and
+detection_rate, with each result entry carrying detected true
+or false. The recorded run in this repo uses 42 mutants with
+detection rate 1.0.

@@ -8,11 +8,71 @@ language: python
 python: "3.12"
 dependencies: []
 environment:
+  python: "3.12"
+  stdlib_only: true
   dockerfile: Dockerfile
   compose: docker-compose.yml
-entrypoint: verification/run_all.sh
+  network: false
+  timeouts:
+    unit_tests_seconds: 120
+    run_all_seconds: 900
+    scale_check_seconds: 60
+agent:
+  role: solver
+  input: instruction.md
+  data: workspace/data
+  output: workspace/search_migrate
+  rules:
+    - stdlib only, no third party dependencies
+    - no hardcoded doc ids or expected rankings in solution code
+    - keep v1 loading semantics unchanged
+verifier:
+  entrypoint: verification/run_all.sh
+  commands:
+    - python3 -m unittest discover -s tests -v
+    - bash verification/run_all.sh
+    - python3 verification/mutation.py --root .
+    - python3 verification/model_trial.py --root .
+    - python3 verification/scale_check.py --root .
+    - python3 verification/check_licenses.py --root .
+    - sha256sum -c verification/SHA256SUMS
+  checks:
+    - baseline fails the test suite
+    - reference passes all tests
+    - alternative passes all tests
+    - negative controls 4 of 4 rejected
+    - mutation detection rate at least 0.85
+    - scale check builds 2000 docs and verifies clean
+scoring:
+  total_points: 100
+  weights:
+    tokenizer: 15
+    bm25_ranking: 20
+    synonyms: 10
+    facets: 10
+    sharding_and_idempotency: 10
+    incremental_atomic_checkpoint_verify: 20
+    cli: 10
+    integrity: 5
 milestones:
-  - M1
-  - M2
-  - M3
-  - M4
+  - id: M1
+    name: tokenize and v1 load
+    depends_on: []
+    criteria: tokenize lowercases, strips punctuation, drops stopwords, stems as specified, v1 loading unchanged
+  - id: M2
+    name: shard and BM25 migrate
+    depends_on:
+      - M1
+    criteria: 4 shards partition 120 docs deterministically, postings use stemmed tokens, BM25 matches worked example, avgdl 22.225, reindex identical
+  - id: M3
+    name: query facets synonyms incremental
+    depends_on:
+      - M2
+    criteria: exact BM25 ranking for all seeded queries, synonym recall, facet filter, top-k and offset, upsert and delete correct
+  - id: M4
+    name: atomicity rollback and verify
+    depends_on:
+      - M2
+      - M3
+    criteria: atomic batch rollback leaves index unchanged, checkpoint content correct, verify strict, CLI exits nonzero on corrupt input
+entrypoint: verification/run_all.sh

@@ -56,6 +56,7 @@ done
 cp "$TMPBASE/mile/checkpoints/m4/checkpoint.json" checkpoints/m4/checkpoint.json
 
 python3 verification/model_trial.py --root "$ROOT"
+python3 verification/scale_check.py --root "$ROOT"
 python3 verification/check_licenses.py --root "$ROOT"
 
 # Manifest last, covers all tracked files except itself

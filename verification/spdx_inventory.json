@@ -2,7 +2,7 @@
   "conclusion": "stdlib only, no copyleft dependencies",
   "copyleft_hits": [],
   "dependencies": [],
-  "files_scanned": 48,
+  "files_scanned": 51,
   "imports": [
     "argparse",
     "copy",
@@ -15,6 +15,7 @@
     "migrate",
     "os",
     "query",
+    "random",
     "re",
     "search_migrate",
     "shutil",

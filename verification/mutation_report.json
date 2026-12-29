@@ -1,7 +1,7 @@
 {
-  "detected": 30,
+  "detected": 42,
   "detection_rate": 1.0,
-  "mutants": 30,
+  "mutants": 42,
   "results": [
     {
       "description": "stemming drops ing handling",
@@ -181,6 +181,78 @@
       "description": "stem suffix order changed",
       "detected": true,
       "id": "mut30",
+      "returncode": 1
+    },
+    {
+      "description": "tag facet index empty",
+      "detected": true,
+      "id": "mut31",
+      "returncode": 1
+    },
+    {
+      "description": "synonym chain expansion stops after first term",
+      "detected": true,
+      "id": "mut32",
+      "returncode": 1
+    },
+    {
+      "description": "empty query no longer returns empty list",
+      "detected": true,
+      "id": "mut33",
+      "returncode": 1
+    },
+    {
+      "description": "duplicate doc id keeps first copy instead of last",
+      "detected": true,
+      "id": "mut34",
+      "returncode": 1
+    },
+    {
+      "description": "negative price validation removed",
+      "detected": true,
+      "id": "mut35",
+      "returncode": 1
+    },
+    {
+      "description": "CLI verify exit code no longer nonzero on error",
+      "detected": true,
+      "id": "mut36",
+      "returncode": 1
+    },
+    {
+      "description": "checkpoint records no doc ids",
+      "detected": true,
+      "id": "mut37",
+      "returncode": 1
+    },
+    {
+      "description": "pagination offset shifted by one",
+      "detected": true,
+      "id": "mut38",
+      "returncode": 1
+    },
+    {
+      "description": "top-k boundary returns one extra result",
+      "detected": true,
+      "id": "mut39",
+      "returncode": 1
+    },
+    {
+      "description": "record missing title and body accepted",
+      "detected": true,
+      "id": "mut40",
+      "returncode": 1
+    },
+    {
+      "description": "CLI search output drops score column",
+      "detected": true,
+      "id": "mut41",
+      "returncode": 1
+    },
+    {
+      "description": "query synonym expansion removed",
+      "detected": true,
+      "id": "mut42",
       "returncode": 1
     }
   ],

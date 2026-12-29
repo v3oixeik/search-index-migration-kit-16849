@@ -1,50 +1,65 @@
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpun5qr82l/index.json' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5i4xyqer/index.json' mode='r' encoding='utf-8'>
   index = json.load(open(out))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:62: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpeno1u91k/cp.json' mode='w' encoding='utf-8'>
+./tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:62: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp70e3hs8l/cp.json' mode='w' encoding='utf-8'>
   json.dump({"version": 1, "N": 0}, open(bad, "w"))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpz0184d9q/bad.json' mode='w' encoding='utf-8'>
+./tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmph8nn_zhk/bad.json' mode='w' encoding='utf-8'>
   open(bad, "w").write("garbage")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6g1ra5fb/doc.json' mode='w' encoding='utf-8'>
+./tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp27d97nmx/doc.json' mode='w' encoding='utf-8'>
   json.dump(doc, open(doc_path, "w"))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6g1ra5fb/index.json' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:77: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp27d97nmx/index.json' mode='r' encoding='utf-8'>
   self.assertEqual(json.load(open(out))["N"], 121)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:80: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp6g1ra5fb/index.json' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:80: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp27d97nmx/index.json' mode='r' encoding='utf-8'>
   self.assertEqual(json.load(open(out))["N"], 120)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp17i5g7uh/bad.json' mode='w' encoding='utf-8'>
+./tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:41: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5xngs8z8/bad.json' mode='w' encoding='utf-8'>
   open(bad, "w").write("{not json")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp17i5g7uh/good.json' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5xngs8z8/good.json' mode='r' encoding='utf-8'>
   data = json.load(open(good))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_cli.py:48: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp17i5g7uh/good.json' mode='w' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_cli.py:48: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5xngs8z8/good.json' mode='w' encoding='utf-8'>
   json.dump(data, open(good, "w"))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-...../tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/tokenizer.py' mode='r' encoding='utf-8'>
+....../tmp/tmp.7zMslOAwU7/alt/tests/test_edge_cases.py:222: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpt26b78h5/cp.json' mode='r' encoding='utf-8'>
+  data = json.load(open(path))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./tmp/tmp.7zMslOAwU7/alt/tests/test_edge_cases.py:210: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpqy620ccx/cp.json' mode='r' encoding='utf-8'>
+  data = json.load(open(path))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.../tmp/tmp.7zMslOAwU7/alt/tests/test_edge_cases.py:151: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplnua_hfi/bad.jsonl' mode='w' encoding='utf-8'>
+  open(bad, "w").write("{not json\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./tmp/tmp.7zMslOAwU7/alt/tests/test_edge_cases.py:169: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpuw1633nu/bad.json' mode='w' encoding='utf-8'>
+  open(bad, "w").write("{not json")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./tmp/tmp.7zMslOAwU7/alt/tests/test_edge_cases.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmphd39rbob/bad.json' mode='w' encoding='utf-8'>
+  open(bad, "w").write("garbage")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................./tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/tokenizer.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/query.py' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/query.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/migrate.py' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/migrate.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/cli.py' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/cli.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/index_v1.py' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/index_v1.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/tmp/tmp.pqWIlx7V1T/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.pqWIlx7V1T/alt/workspace/search_migrate/__init__.py' mode='r' encoding='utf-8'>
+/tmp/tmp.7zMslOAwU7/alt/tests/test_integrity.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp.7zMslOAwU7/alt/workspace/search_migrate/__init__.py' mode='r' encoding='utf-8'>
   text += open(os.path.join(CODE_DIR, name), encoding="utf-8").read() + "\n"
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ..................................
 ----------------------------------------------------------------------
-Ran 43 tests in 0.876s
+Ran 73 tests in 1.577s
 
 OK
