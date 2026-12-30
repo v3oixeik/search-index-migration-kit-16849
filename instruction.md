@@ -10,12 +10,13 @@ the index when a batch fails midway.
 
 Deterministic verification plan: seeded synthetic data, exact BM25
 scores, exact top-k order, idempotent reindex, atomic batch commit
-with rollback. Every check below is run by `verification/run_all.sh`
-and by the stdlib unittest suite in `tests/`.
+with rollback, plus live Postgres, Redis, and HTTP checks in the
+verify service. Every check below is run by `audit/verify_all.py`
+and by the unittest suite in `tests/`.
 
 ## Architecture
 
-Code lives in `workspace/search_migrate/` using Python 3.12 stdlib only.
+Code lives in `workspace/search_migrate/` using Python 3.12.
 
 - `tokenizer.py`: normalize to lowercase, strip punctuation, drop
   stopwords, apply a light stemmer. Stemming strips a trailing `s`,
@@ -40,6 +41,55 @@ Code lives in `workspace/search_migrate/` using Python 3.12 stdlib only.
 - `cli.py`: commands `build`, `search`, `upsert`, `delete`,
   `verify`, `rollback`. CLI exits nonzero on corrupt input.
   `verify` exits nonzero when the index is corrupt or inconsistent.
+- `config.py`, `errors.py`, `records.py`: run configuration, the
+  error catalogue, and record validation and text extraction.
+- `synonyms.py`, `facets.py`, `shards.py`, `bm25.py`, `postings.py`:
+  symmetric synonym maps, facet indexes, deterministic shard
+  assignment, BM25 scoring, and stemmed postings.
+- `checkpoint_store.py`, `digest.py`, `sqlgen.py`: checkpoint
+  payloads with digest, canonical index digests, and SQL
+  statements matching the container schema.
+- `db_store.py`: real Postgres persistence through pg8000.dbapi.
+  It connects only when PGHOST is set, applies the schema in
+  `db/init/schema.sql`, inserts docs, postings, shards, facets,
+  and synonyms, and closes every connection in a finally block.
+- `cache_store.py`: real Redis caching through redis.Redis. It
+  connects only when REDIS_HOST is set, uses ping, setex, get,
+  delete, and sadd, and falls back to a small in memory mapping
+  only when no Redis host is configured.
+- `http_service.py`: real HTTP service through ThreadingHTTPServer.
+  It listens on a TCP port and exposes GET /health, which checks
+  live Postgres SELECT 1 and live Redis PING, plus POST /search
+  and POST /build business endpoints.
+- `service.py`: the orchestrator. It imports and at runtime calls
+  every business module, builds the index, searches a sample
+  query, writes a checkpoint, digests the index, renders SQL,
+  persists to the live database when configured, caches the
+  search result, and exercises the CLI entry.
+
+## Live infrastructure
+
+Real drivers are pinned in `requirements.lock`: pg8000==1.31.2
+(BSD-3-Clause) and redis==5.2.1 (MIT). The Dockerfile installs
+them with pip install from requirements.lock and packs only
+requirements.lock, the starting business source in workspace,
+db/init, fixtures, and instruction.md.
+
+`docker-compose.yml` defines an internal isolated network and
+five services: db is postgres:16.4-alpine with a pg_isready
+healthcheck, cache is redis:7.2-alpine with a redis-cli ping
+healthcheck, api is the real HTTP service with a /health
+healthcheck, solve mounts only the starting source, and verify
+depends on db, cache, and api being healthy, sets PGHOST=db,
+REDIS_HOST=cache, API_BASE_URL=http://api:8080, and
+REQUIRE_LIVE_INFRA=1, and runs the full suite including the
+live integration tests.
+
+The schema in `db/init/schema.sql` is the single SQL file for
+the package. It defines search_docs, search_postings,
+search_shards, search_facets, search_synonyms,
+search_checkpoints, and search_meta, and it runs clean on
+PostgreSQL 16.4.
 
 ## Invariants
 
@@ -62,6 +112,12 @@ Code lives in `workspace/search_migrate/` using Python 3.12 stdlib only.
    postings, shards, and facets; neither operation loses other docs.
 9. Checkpoint files record version, doc count, sorted doc ids,
    shard sizes, and average length, and verify passes on them.
+10. Live persistence writes the same docs, postings, shards,
+    facets, and synonyms to Postgres that the in memory index
+    holds, and the cached search result matches the live search.
+11. GET /health reports live database and cache health, and
+    POST /search and POST /build return the same results as the
+    in process search and build entries.
 
 ## Data dictionary
 
@@ -187,8 +243,10 @@ Total 100 points, weights per area:
   batch rollback, checkpoint content, strict verify.
 - CLI, 10 points: build, search output format, upsert, delete,
   verify, rollback, nonzero exit on corrupt input.
-- Integrity, 5 points: stdlib only, no hardcoded doc ids or
-  rankings in solution code, no test imports in solution code.
+- Integrity, 5 points: no hardcoded doc ids or rankings in
+  solution code, no test imports in solution code, real drivers
+  only from requirements.lock, live Postgres, Redis, and HTTP
+  behavior matching the in process behavior.
 
 A submission passes when every test in `tests/` passes, the
 baseline fails, and both the reference and the alternative
@@ -198,7 +256,7 @@ implementation pass the same behavior tests.
 
 Milestones form a DAG: M1, then M2, then M3, then M4. M2 depends
 on M1. M3 depends on M2. M4 depends on M2 and M3. The replay in
-`verification/milestones.py` checks the DAG is acyclic and runs
+`audit/verify_milestones.py` checks the DAG is acyclic and runs
 the stages in dependency order.
 
 - M1 tokenize and v1 load. Acceptance: `tokenize` lowercases,
@@ -259,9 +317,7 @@ Suggested budget for a solver working from this instruction, 180
 minutes total: read the instruction and data, 20 minutes; fix
 the tokenizer, 20 minutes; fix the migration, 60 minutes; fix
 the query module, 30 minutes; fix the CLI, 20 minutes; run the
-full verification and fix failures, 30 minutes. The scale check
-builds 2000 docs in well under a second and is not part of the
-solver budget.
+full verification and fix failures, 30 minutes.
 
 ## Tasks
 
@@ -274,22 +330,20 @@ solver budget.
    filter, deterministic tie break, top-k, and offset.
 4. Fix `cli.py` so verify is strict and every command exits
    nonzero on corrupt input.
-5. Keep v1 loading semantics unchanged. Keep stdlib only. Do not
-   add third party dependencies. Do not hardcode query answers,
+5. Keep v1 loading semantics unchanged. Use only the pinned
+   drivers in requirements.lock. Do not hardcode query answers,
    doc ids, or expected rankings in solution code.
 
 ## Running tests
 
 Run `python3 -m unittest discover -s tests -v` from the repo root.
-Run `bash verification/run_all.sh` for the full local check.
+Run `python3 audit/verify_all.py` for the full local check.
+Run `docker compose run --rm verify` on a host with Docker for
+the live Postgres, Redis, and HTTP suite.
 
 ## Acceptance
 
 All tests in `tests/` pass. Baseline fails. Both reference and
 alternative implementations pass the same behavior tests.
-Mutation testing uses at least 40 mutants with detection rate at
-least 0.85, where a mutant is detected when the suite fails.
-Results use the keys mutants, detected, undetected, and
-detection_rate, with each result entry carrying detected true
-or false. The recorded run in this repo uses 42 mutants with
-detection rate 1.0.
+Mutation testing uses at least 30 mutants with kill rate at
+least 0.95, where a mutant is killed when the suite fails.

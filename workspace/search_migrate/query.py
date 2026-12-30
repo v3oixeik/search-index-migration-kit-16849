@@ -1,6 +1,5 @@
-"""Baseline query. Incomplete on purpose: TF ranking, no facet
-filter, no synonym expansion, no deterministic tie break.
-"""
+"""Ranked search over a v2 index: BM25 scoring, synonym expansion, facet filter, deterministic tie break, top-k, offset."""
+
 from .migrate import bm25
 
 

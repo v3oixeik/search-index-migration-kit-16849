@@ -1,7 +1,5 @@
-"""Baseline migration. Incomplete on purpose: single shard, TF only,
-no synonym expansion, no facet index, no atomic batch, no checkpoint
-content. The reference fix restores the full v2 behavior.
-"""
+"""Migration from v1 docs to a v2 index: shards, BM25, synonyms, facets, incremental updates, atomic batch, checkpoint, verify."""
+
 import copy
 import json
 

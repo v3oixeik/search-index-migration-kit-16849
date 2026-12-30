@@ -1,6 +1,5 @@
-"""Baseline tokenizer. Incomplete on purpose: no normalization,
-no stopword removal, no stemming. The reference fix restores all three.
-"""
+"""Tokenizer: lowercase normalization, punctuation strip, stopword removal, light stemming."""
+
 STOPWORDS = frozenset([
     "the", "a", "an", "and", "or", "of", "to", "in", "on", "is",
     "are", "was", "were", "for", "with", "by", "at", "as", "it",

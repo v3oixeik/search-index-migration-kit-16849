@@ -1,9 +1,1 @@
-{
-  "milestone": "M3",
-  "queries": 12,
-  "top_laptop": [
-    "doc-001",
-    "doc-011",
-    "doc-021"
-  ]
-}
+{"after_delete": 120, "after_upsert": 121, "facet_all_electronics": true, "facet_count": 12, "milestone": "M3", "synonym_count": 12, "synonym_recall_equal": true, "verify_errors": []}

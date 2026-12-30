@@ -1,9 +1,10 @@
 # Search Index Migration Kit
 
-Harbor task for pid 16849. Migrate a legacy v1 inverted index to v2
+Harbor task for pid 16849, version 3.0.0. Migrate a legacy v1 inverted index to v2
 with stemming, stopwords, BM25 ranking, 4 shards, synonym expansion,
 facet filtering, incremental upsert and delete, and atomic batch
-commit with rollback.
+commit with rollback, backed by real Postgres, real Redis, and a
+real HTTP service.
 
 Target failure mode first: naive v1 to v2 migration fails silently,
 losing recall, breaking ranking ties, dropping docs with empty
@@ -12,14 +13,17 @@ fields, and corrupting the index when a batch fails midway.
 ## Layout
 
 - `instruction.md`: task spec and invariants
-- `workspace/search_migrate/`: baseline application code
+- `workspace/search_migrate/`: baseline application code, 21 modules
 - `workspace/data/`: seeded synthetic data, seed 16849, 120 docs
-- `tests/`: stdlib unittest behavior tests
+- `db/init/schema.sql`: single Postgres 16.4 schema file
+- `fixtures/sample_search.json`: small sample search fixture
+- `tests/`: unittest behavior tests, live integration tests, and anti-cheat tests
 - `solution/`: reference patch, alternative patch, solve script
-- `verification/`: run_all.sh, mutation runner, negative controls,
+- `audit/`: run_tests, verify_all, mutation runner, negative controls,
   license scan, milestone replay, and real run logs
+- `verification/`: apply_patch, license scan, run_all wrapper, SHA256SUMS manifest
 - `milestones/DAG.json`: M1 to M4 dependency graph
-- `checkpoints/`: per milestone state files
+- `checkpoints/`: per milestone state files, check scripts, and verify scripts
 
 ## Quick start
 
@@ -32,13 +36,19 @@ python3 -m unittest discover -s tests -v
 Run the full local verification:
 
 ```
-bash verification/run_all.sh
+python3 audit/verify_all.py
 ```
 
 Build the container (requires Docker on the host):
 
 ```
 docker compose build --no-cache
+```
+
+Run the live suite on a host with Docker:
+
+```
+docker compose run --rm verify
 ```
 
 ## Usage examples
@@ -109,31 +119,32 @@ version 2, N 120, avgdl 22.225, shard sizes 25, 29, 32, and 34,
 and doc ids doc-001 through doc-120 in order. A checkpoint with
 version 1 exits 2.
 
-Scale check:
+Start the HTTP service locally with the reference applied:
 
 ```
-python3 verification/scale_check.py --root .
-scale check: 2000 docs built in 0.0669s, query in 0.0027s, verify errors 0
+PYTHONPATH=workspace python3 -m search_migrate.http_service
 ```
 
-The scale report records 2000 generated docs, index N 2000,
-avgdl 22.0, query top doc scale-1960 with score
-2.131342070567377, shard sizes 544, 492, 479, and 485, and zero
-verify errors. The exact build and query times vary by machine.
-The report in `verification/scale_report.json` records the
-measured times from the run that produced it.
+GET /health reports live database and cache health. POST /search
+returns ranked results for a posted query, and POST /build builds
+a fresh index from posted docs.
 
 ## Solution
 
 Apply the reference patch with `bash solution/solve.sh` from a
 fresh copy of the baseline workspace. The alternative patch in
 `solution/alt_impl.patch` is a distinct second implementation that
-passes the same behavior tests.
+passes the same behavior tests. It uses crc32 sharding, a two
+pass synonym closure, precomputed length norms, defaultdict
+accumulation, and a handler table CLI, through a separate
+alt_core module.
 
 ## License and provenance
 
 MIT license, see `LICENSE`. Provenance, SPDX inventory, and the
 explicit grant covering AI model training, evaluation, and
-modification are in `PROVENANCE.md`. All data is original synthetic
+modification are in `PROVENANCE.md` and
+`LICENSE_AND_PROVENANCE.md`. The SPDX inventory is in
+`audit/spdx_inventory.json`. All data is original synthetic
 work seeded 16849. No real customer data, no personal data, no
 private material. Repo owner: v3oixeik.

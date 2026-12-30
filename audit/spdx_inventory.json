@@ -1,0 +1,53 @@
+{
+  "copyleft_count": 0,
+  "dependencies": [
+    {
+      "license": "PSF-2.0",
+      "name": "python",
+      "use": "runtime image",
+      "version": "3.12"
+    },
+    {
+      "license": "PostgreSQL",
+      "name": "postgres",
+      "use": "database image",
+      "version": "16.4"
+    },
+    {
+      "license": "RSALv2",
+      "name": "redis-server",
+      "use": "cache image",
+      "version": "7.2"
+    },
+    {
+      "license": "BSD-3-Clause",
+      "name": "pg8000",
+      "use": "direct database driver",
+      "version": "1.31.2"
+    },
+    {
+      "license": "MIT",
+      "name": "redis",
+      "use": "direct cache client",
+      "version": "5.2.1"
+    },
+    {
+      "license": "MIT-0",
+      "name": "scramp",
+      "use": "transitive dependency of pg8000",
+      "version": "resolved by pip"
+    },
+    {
+      "license": "MIT",
+      "name": "asn1crypto",
+      "use": "transitive dependency of scramp",
+      "version": "resolved by pip"
+    },
+    {
+      "license": "MIT",
+      "name": "this package",
+      "use": "original code and fixtures",
+      "version": "3.0.0"
+    }
+  ]
+}

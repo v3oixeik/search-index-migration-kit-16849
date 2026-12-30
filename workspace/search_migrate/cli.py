@@ -1,7 +1,5 @@
-"""Baseline CLI. Incomplete on purpose: verify always passes and
-search prints raw TF order. The reference fix makes verify strict
-and wires every command to the corrected modules.
-"""
+"""Command line interface: build, search, upsert, delete, verify, rollback."""
+
 import argparse
 import json
 import sys

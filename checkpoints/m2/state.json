@@ -1,11 +1,1 @@
-{
-  "N": 120,
-  "avgdl": 22.225,
-  "milestone": "M2",
-  "shard_sizes": {
-    "0": 25,
-    "1": 29,
-    "2": 32,
-    "3": 34
-  }
-}
+{"N": 120, "avgdl": 22.225, "milestone": "M2", "postings_terms": 201, "shard_sizes": {"0": 25, "1": 29, "2": 32, "3": 34}, "top_score": 9.037525700220097, "verify_errors": []}

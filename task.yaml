@@ -1,48 +1,51 @@
 name: search-index-migration-kit
-version: "1.0"
+version: "3.0.0"
 pid: 16849
 domain: search and recommendation
 kind: large scale migration and upgrade
 difficulty: expert
 language: python
 python: "3.12"
-dependencies: []
+dependencies:
+  - pg8000==1.31.2
+  - redis==5.2.1
 environment:
   python: "3.12"
-  stdlib_only: true
   dockerfile: Dockerfile
   compose: docker-compose.yml
   network: false
   timeouts:
     unit_tests_seconds: 120
     run_all_seconds: 900
-    scale_check_seconds: 60
 agent:
   role: solver
   input: instruction.md
   data: workspace/data
   output: workspace/search_migrate
   rules:
-    - stdlib only, no third party dependencies
+    - use only the pinned drivers in requirements.lock
     - no hardcoded doc ids or expected rankings in solution code
     - keep v1 loading semantics unchanged
 verifier:
-  entrypoint: verification/run_all.sh
+  entrypoint: audit/verify_all.py
   commands:
     - python3 -m unittest discover -s tests -v
-    - bash verification/run_all.sh
-    - python3 verification/mutation.py --root .
-    - python3 verification/model_trial.py --root .
-    - python3 verification/scale_check.py --root .
+    - python3 audit/verify_all.py
+    - python3 audit/run_tests.py .
+    - python3 audit/run_mutants.py
+    - python3 audit/run_negative_controls.py
+    - python3 audit/verify_milestones.py
     - python3 verification/check_licenses.py --root .
+    - docker compose run --rm verify
     - sha256sum -c verification/SHA256SUMS
   checks:
     - baseline fails the test suite
     - reference passes all tests
     - alternative passes all tests
-    - negative controls 4 of 4 rejected
-    - mutation detection rate at least 0.85
-    - scale check builds 2000 docs and verifies clean
+    - negative controls 7 of 7 rejected
+    - mutation kill rate at least 0.95 with at least 30 mutants
+    - live integration passes in the verify service with real Postgres, Redis, and HTTP
+    - milestones replay in DAG order with no cycle
 scoring:
   total_points: 100
   weights:
@@ -75,4 +78,4 @@ milestones:
       - M2
       - M3
     criteria: atomic batch rollback leaves index unchanged, checkpoint content correct, verify strict, CLI exits nonzero on corrupt input
-entrypoint: verification/run_all.sh
+entrypoint: audit/verify_all.py

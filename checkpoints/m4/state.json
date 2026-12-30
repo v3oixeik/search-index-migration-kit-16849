@@ -1,5 +1,1 @@
-{
-  "N": 120,
-  "milestone": "M4",
-  "verify_errors": []
-}
+{"N": 120, "atomic_raised": true, "checkpoint_N": 120, "checkpoint_avgdl": 22.225, "checkpoint_doc_ids": 120, "cli_rollback_bad_code": 2, "milestone": "M4", "rollback_held": true, "verify_errors": []}

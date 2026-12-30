@@ -1,17 +1,41 @@
 diff --git a/workspace/search_migrate/cli.py b/workspace/search_migrate/cli.py
-index 5839dfd..5990d89 100644
+index 44f8bea..3192b5b 100644
 --- a/workspace/search_migrate/cli.py
 +++ b/workspace/search_migrate/cli.py
-@@ -1,6 +1,5 @@
--"""Baseline CLI. Incomplete on purpose: verify always passes and
--search prints raw TF order. The reference fix makes verify strict
--and wires every command to the corrected modules.
+@@ -1,5 +1,6 @@
+-"""Command line interface: build, search, upsert, delete, verify, rollback."""
+-
 +"""CLI: build, search, upsert, delete, verify, rollback.
 +Exits nonzero on corrupt input. Verify is strict.
- """
++"""
  import argparse
  import json
-@@ -77,10 +76,18 @@ def main(argv=None):
+ import sys
+@@ -20,6 +21,23 @@ def _load_synonyms(path):
+     return _load_json(path)
+ 
+ 
++def _write_json(path, data):
++    with open(path, "w", encoding="utf-8") as handle:
++        json.dump(data, handle, sort_keys=True)
++
++
++def build_index_file(docs_path, out_path, synonyms_path=None):
++    docs = load_docs(docs_path)
++    syn = _load_synonyms(synonyms_path)
++    _write_json(out_path, build_v2(docs, syn))
++    return 0
++
++
++def search_index_file(index_path, query_text, top_k=10, facet=None):
++    index = _load_json(index_path)
++    return search(index, query_text, top_k=top_k, facet=facet)
++
++
+ def main(argv=None):
+     parser = argparse.ArgumentParser(prog="search-migrate")
+     sub = parser.add_subparsers(dest="cmd", required=True)
+@@ -75,10 +93,18 @@ def main(argv=None):
                  json.dump(index, handle, sort_keys=True)
              return 0
          if args.cmd == "verify":
@@ -31,7 +55,7 @@ index 5839dfd..5990d89 100644
              with open(args.out, "w", encoding="utf-8") as handle:
                  json.dump(data, handle, sort_keys=True)
              return 0
-@@ -88,3 +95,7 @@ def main(argv=None):
+@@ -86,3 +112,7 @@ def main(argv=None):
          print("error: " + str(exc), file=sys.stderr)
          return 2
      return 2
@@ -40,21 +64,28 @@ index 5839dfd..5990d89 100644
 +if __name__ == "__main__":
 +    sys.exit(main())
 diff --git a/workspace/search_migrate/migrate.py b/workspace/search_migrate/migrate.py
-index 7eb7ff4..1b59bc6 100644
+index d782180..6398a04 100644
 --- a/workspace/search_migrate/migrate.py
 +++ b/workspace/search_migrate/migrate.py
-@@ -1,75 +1,189 @@
--"""Baseline migration. Incomplete on purpose: single shard, TF only,
--no synonym expansion, no facet index, no atomic batch, no checkpoint
--content. The reference fix restores the full v2 behavior.
+@@ -1,73 +1,142 @@
+-"""Migration from v1 docs to a v2 index: shards, BM25, synonyms, facets, incremental updates, atomic batch, checkpoint, verify."""
+-
 +"""v1 to v2 migration: 4 shards, BM25, synonym map, facet index,
 +incremental upsert and delete, atomic batch with rollback, checkpoint.
- """
++"""
  import copy
 +import hashlib
  import json
 +import math
 +
++from .bm25 import bm25_score
++from .checkpoint_store import checkpoint_payload
++from .facets import build_facets
++from .postings import build_postings
++from .records import validate_record
++from .shards import build_shards, shard_for as shard_for_helper
++from .synonyms import expand_synonyms as expand_helper
++from .synonyms import symmetric_synonyms
 +from .tokenizer import tokenize
  
  K1 = 1.5
@@ -64,70 +95,48 @@ index 7eb7ff4..1b59bc6 100644
  
  def shard_for(doc_id, num_shards=4):
 -    return 0
-+    digest = hashlib.md5(str(doc_id).encode("utf-8")).hexdigest()
-+    return int(digest, 16) % num_shards
- 
- 
--def expand_synonyms(terms, synonyms):
--    return list(terms)
++    return shard_for_helper(doc_id, num_shards)
++
++
 +def _symmetric_synonyms(synonyms):
-+    out = {}
-+    for key, values in (synonyms or {}).items():
-+        for value in values:
-+            out.setdefault(key, set()).add(value)
-+            out.setdefault(value, set()).add(key)
-+    return {k: sorted(v) for k, v in out.items()}
++    return symmetric_synonyms(synonyms)
  
  
--def build_v2(docs, synonyms=None):
--    synonyms = synonyms or {}
-+def expand_synonyms(terms, synonyms):
-+    mapping = _symmetric_synonyms(synonyms)
-+    seen = []
-+    queue = list(terms)
-+    while queue:
-+        term = queue.pop(0)
-+        if term in seen:
-+            continue
-+        seen.append(term)
-+        for nxt in mapping.get(term, []):
-+            if nxt not in seen and nxt not in queue:
-+                queue.append(nxt)
-+    return sorted(seen)
+ def expand_synonyms(terms, synonyms):
+-    return list(terms)
++    return expand_helper(terms, synonyms)
 +
 +
 +def _validate_record(doc):
-+    if not isinstance(doc, dict):
-+        raise ValueError("record must be an object")
-+    doc_id = doc.get("id")
-+    if not isinstance(doc_id, str) or not doc_id.strip():
-+        raise ValueError("record lacks a non empty string id")
-+    if "title" not in doc and "body" not in doc:
-+        raise ValueError("record lacks title and body fields")
-+    if "price" in doc:
-+        price = doc["price"]
-+        if isinstance(price, bool) or not isinstance(price, (int, float)):
-+            raise ValueError("record price must be a number")
-+        if price < 0:
-+            raise ValueError("record price must not be negative")
++    validate_record(doc)
 +
 +
 +def _rebuild(index, synonyms):
 +    docs = index["docs"]
-     postings = {}
-     doc_len = {}
--    for doc in docs:
++    postings, doc_len = build_postings(list(docs.values()))
++    facets = build_facets(list(docs.values()))
++    shards = build_shards(list(docs.keys()), NUM_SHARDS)
++    index["postings"] = postings
++    index["doc_len"] = doc_len
++    index["avgdl"] = (sum(doc_len.values()) / len(doc_len)) if doc_len else 0.0
++    index["N"] = len(docs)
++    index["shards"] = shards
++    index["facets"] = facets
++    index["synonyms"] = _symmetric_synonyms(synonyms)
++    return index
+ 
+ 
+ def build_v2(docs, synonyms=None):
+     synonyms = synonyms or {}
+-    postings = {}
+-    doc_len = {}
+     for doc in docs:
 -        doc_id = doc["id"]
 -        text = (doc.get("title") or "") + " " + (doc.get("body") or "")
 -        toks = text.split()
-+    facets = {"category": {}, "tag": {}}
-+    shards = {str(i): [] for i in range(NUM_SHARDS)}
-+    for doc_id in sorted(docs):
-+        doc = docs[doc_id]
-+        toks = tokenize((doc.get("title") or "") + " " + (doc.get("body") or ""))
-         doc_len[doc_id] = len(toks)
-         for tok in toks:
-             postings.setdefault(tok, {})[doc_id] = postings.setdefault(tok, {}).get(doc_id, 0) + 1
+-        doc_len[doc_id] = len(toks)
+-        for tok in toks:
+-            postings.setdefault(tok, {})[doc_id] = postings.setdefault(tok, {}).get(doc_id, 0) + 1
 -    return {
 -        "version": 2,
 -        "docs": {d["id"]: d for d in docs},
@@ -139,30 +148,6 @@ index 7eb7ff4..1b59bc6 100644
 -        "facets": {},
 -        "synonyms": {},
 -    }
-+        shards[str(shard_for(doc_id, NUM_SHARDS))].append(doc_id)
-+        cat = doc.get("category")
-+        if cat:
-+            facets["category"].setdefault(cat, []).append(doc_id)
-+        for tag in doc.get("tags") or []:
-+            facets["tag"].setdefault(tag, []).append(doc_id)
-+    for group in facets.values():
-+        for key in group:
-+            group[key] = sorted(group[key])
-+    for key in shards:
-+        shards[key] = sorted(shards[key])
-+    index["postings"] = postings
-+    index["doc_len"] = doc_len
-+    index["avgdl"] = (sum(doc_len.values()) / len(doc_len)) if doc_len else 0.0
-+    index["N"] = len(docs)
-+    index["shards"] = shards
-+    index["facets"] = facets
-+    index["synonyms"] = _symmetric_synonyms(synonyms)
-+    return index
-+
-+
-+def build_v2(docs, synonyms=None):
-+    synonyms = synonyms or {}
-+    for doc in docs:
 +        _validate_record(doc)
 +    index = {"version": 2, "docs": {}, "postings": {}, "doc_len": {},
 +             "avgdl": 0.0, "N": 0, "shards": {}, "facets": {}, "synonyms": {}}
@@ -173,11 +158,7 @@ index 7eb7ff4..1b59bc6 100644
  
  def bm25(tf, df, N, doc_len, avgdl):
 -    return float(tf)
-+    if tf <= 0 or N <= 0 or avgdl <= 0:
-+        return 0.0
-+    idf = math.log(1.0 + (N - df + 0.5) / (df + 0.5))
-+    denom = tf + K1 * (1.0 - B + B * doc_len / avgdl)
-+    return idf * tf * (K1 + 1.0) / denom
++    return bm25_score(tf, df, N, doc_len, avgdl)
  
  
  def upsert(index, doc, synonyms=None):
@@ -214,13 +195,9 @@ index 7eb7ff4..1b59bc6 100644
  
  
  def checkpoint(index, path):
-+    payload = {
-+        "version": 2,
-+        "N": index.get("N", 0),
-+        "doc_ids": sorted(index.get("docs", {}).keys()),
-+        "shard_sizes": {k: len(v) for k, v in index.get("shards", {}).items()},
-+        "avgdl": index.get("avgdl", 0.0),
-+    }
++    payload = checkpoint_payload(index)
++    payload = {"version": 2, "N": payload["N"], "doc_ids": payload["doc_ids"],
++               "shard_sizes": payload["shard_sizes"], "avgdl": payload["avgdl"]}
      with open(path, "w", encoding="utf-8") as handle:
 -        json.dump({"version": 2, "N": 0, "doc_ids": []}, handle, sort_keys=True)
 +        json.dump(payload, handle, sort_keys=True)
@@ -267,33 +244,22 @@ index 7eb7ff4..1b59bc6 100644
 +        errors.append("avgdl mismatch")
 +    return errors
 diff --git a/workspace/search_migrate/query.py b/workspace/search_migrate/query.py
-index 3ddafdb..c3c42d2 100644
+index 9c72a7e..50b4793 100644
 --- a/workspace/search_migrate/query.py
 +++ b/workspace/search_migrate/query.py
-@@ -1,19 +1,48 @@
--"""Baseline query. Incomplete on purpose: TF ranking, no facet
--filter, no synonym expansion, no deterministic tie break.
+@@ -1,18 +1,38 @@
+-"""Ranked search over a v2 index: BM25 scoring, synonym expansion, facet filter, deterministic tie break, top-k, offset."""
 +"""BM25 ranked search with synonym expansion, facet filter,
 +deterministic tie break by doc id ascending, top-k, offset.
- """
--from .migrate import bm25
++"""
++from .facets import facet_ok
 +from .migrate import bm25, expand_synonyms
 +from .tokenizer import tokenize
-+
+ 
+-from .migrate import bm25
 +
 +def _facet_ok(doc, facet):
-+    if not facet:
-+        return True
-+    if isinstance(facet, str):
-+        key, _, val = facet.partition(":")
-+        facet = {key: val} if val else {}
-+    for key, val in facet.items():
-+        if key in ("tag", "tags"):
-+            if val not in (doc.get("tags") or []):
-+                return False
-+        elif doc.get(key) != val:
-+            return False
-+    return True
++    return facet_ok(doc, facet)
  
  
  def search(index, query_text, top_k=10, facet=None, offset=0):
@@ -329,17 +295,16 @@ index 3ddafdb..c3c42d2 100644
          ranked = ranked[offset:]
      return ranked[:top_k]
 diff --git a/workspace/search_migrate/tokenizer.py b/workspace/search_migrate/tokenizer.py
-index 0527f75..7801e3a 100644
+index 0c35194..7801e3a 100644
 --- a/workspace/search_migrate/tokenizer.py
 +++ b/workspace/search_migrate/tokenizer.py
-@@ -1,23 +1,41 @@
--"""Baseline tokenizer. Incomplete on purpose: no normalization,
--no stopword removal, no stemming. The reference fix restores all three.
+@@ -1,22 +1,41 @@
+-"""Tokenizer: lowercase normalization, punctuation strip, stopword removal, light stemming."""
 +"""Tokenizer for v2: lowercase normalization, punctuation strip,
 +stopword removal, light stemming.
- """
++"""
 +import re
-+
+ 
  STOPWORDS = frozenset([
      "the", "a", "an", "and", "or", "of", "to", "in", "on", "is",
      "are", "was", "were", "for", "with", "by", "at", "as", "it",

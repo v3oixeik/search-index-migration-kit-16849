@@ -1,5 +1,0 @@
-empty_patch: REJECTED returncode=1
-only_stemming: REJECTED returncode=1
-only_bm25_without_synonyms: REJECTED returncode=1
-hardcoded_topk_by_doc_id: REJECTED returncode=1
-neg_controls: 4/4 rejected

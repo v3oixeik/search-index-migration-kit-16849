@@ -1,8 +1,1 @@
-{
-  "docs": 120,
-  "milestone": "M1",
-  "tokens_sample": [
-    "cat",
-    "walk"
-  ]
-}
+{"docs": 120, "first_doc_id": "doc-001", "first_doc_terms": 14, "legacy_docs": 120, "milestone": "M1"}

@@ -18,6 +18,11 @@ def load_legacy(path):
     return out
 
 
+def load_json_file(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def load_docs(path):
     docs = []
     with open(path, encoding="utf-8") as handle:

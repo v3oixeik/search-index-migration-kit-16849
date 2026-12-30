@@ -1,0 +1,209 @@
+{
+  "mutants_total": 40,
+  "killed": 40,
+  "survived": 0,
+  "kill_rate": 1.0,
+  "elapsed_s": 105.005,
+  "results": [
+    {
+      "mutant": "stem_ing_removed",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "stopwords_ignored",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "normalize_no_lower",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "stem_ss_guard_removed",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "punctuation_kept",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "suffix_order_changed",
+      "file": "tokenizer.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "shard_collapses",
+      "file": "shards.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bm25_k1_changed",
+      "file": "bm25.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bm25_b_changed",
+      "file": "bm25.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bm25_idf_changed",
+      "file": "bm25.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bm25_becomes_tf",
+      "file": "bm25.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bm25_length_norm_removed",
+      "file": "bm25.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "synonym_not_symmetric",
+      "file": "synonyms.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "synonym_expansion_input_only",
+      "file": "synonyms.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "synonym_chain_stops",
+      "file": "synonyms.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "facet_tag_ignored",
+      "file": "facets.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "facet_category_empty",
+      "file": "facets.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "facet_tag_empty",
+      "file": "facets.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "ranking_reversed",
+      "file": "query.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "topk_ignored",
+      "file": "query.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "offset_ignored",
+      "file": "query.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "query_no_tokenize",
+      "file": "query.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "query_fixed_term",
+      "file": "query.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "atomic_validation_removed",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "upsert_validation_removed",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "checkpoint_n_zero",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "verify_always_passes",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "doc_len_forced_one",
+      "file": "postings.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "avgdl_forced_one",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "delete_noop",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "shard_count_one",
+      "file": "migrate.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "cli_verify_ignored",
+      "file": "cli.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "cli_rollback_unchecked",
+      "file": "cli.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "record_price_negative_allowed",
+      "file": "records.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "record_id_check_removed",
+      "file": "records.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "postings_raw_tokens",
+      "file": "postings.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "docs_digest_fixed",
+      "file": "digest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "index_digest_fixed",
+      "file": "digest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "error_desc_wrong",
+      "file": "errors.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "config_shards_one",
+      "file": "config.py",
+      "status": "killed"
+    }
+  ]
+}

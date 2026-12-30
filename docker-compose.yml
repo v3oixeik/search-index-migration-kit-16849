@@ -1,8 +1,120 @@
-# One isolated service. No volumes mount tests, solution, or
-# checkpoints over the app. The build copies the repo only.
 services:
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: search_index
+      POSTGRES_USER: search
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./db/init/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U search -d search_index"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      - search_net
+  cache:
+    image: redis:7.2-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    cpus: 0.5
+    mem_limit: 256m
+    networks:
+      - search_net
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: search_index
+      PGUSER: search
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_PORT: "8080"
+      PYTHONPATH: /workspace/workspace
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5).status == 200 else 1)\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      - search_net
   solve:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    command: ["bash", "verification/run_all.sh"]
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: search_index
+      PGUSER: search
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      PYTHONPATH: /workspace/workspace
+    volumes:
+      - ./workspace:/workspace/workspace:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      - search_net
+  verify:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: search_index
+      PGUSER: search
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      REQUIRE_LIVE_INFRA: "1"
+      PYTHONPATH: /workspace/workspace
+    volumes:
+      - ./workspace:/workspace/workspace:ro
+      - ./tests:/workspace/tests:ro
+      - ./audit:/workspace/audit:ro
+      - ./db:/workspace/db:ro
+      - ./fixtures:/workspace/fixtures:ro
+      - ./instruction.md:/workspace/instruction.md:ro
+      - ./task.yaml:/workspace/task.yaml:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    command: ["python3", "-B", "audit/run_tests.py", "."]
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      - search_net
+
+networks:
+  search_net:
+    driver: bridge
+    internal: true

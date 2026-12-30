@@ -1,19 +1,18 @@
 """SPDX license scan: walk the repo, list every dependency, assert
-stdlib only and no copyleft license strings. Writes
-verification/spdx_inventory.json in the repo root given by --root.
+only pinned permissive drivers and no copyleft license strings.
+Writes verification/spdx_inventory.json in the repo root given
+by --root.
 """
+
 import argparse
 import ast
-import re
 import json
 import os
+import re
 import sys
 
 COPYLEFT = ["GPL", "AGPL", "LGPL", "MPL", "GNU General Public", "Mozilla Public"]
-ALLOWED_IMPORTS = set(sys.stdlib_module_names)
-# Copyleft scan covers dependency declarations only: code files,
-# manifests, and license files. Prose files that state zero copyleft
-# deps are not dependency declarations and are not scanned for terms.
+ALLOWED_IMPORTS = set(sys.stdlib_module_names) | {"pg8000", "redis", "search_migrate"}
 SCAN_SUFFIXES = (".py", ".txt", ".toml", ".cfg", ".ini")
 
 
@@ -39,8 +38,6 @@ def main():
         for name in filenames:
             path = os.path.join(dirpath, name)
             rel = os.path.relpath(path, root)
-            if rel.startswith("verification" + os.sep) and name.endswith(".log"):
-                continue
             files.append(rel)
             text = ""
             try:
@@ -48,6 +45,8 @@ def main():
             except OSError:
                 continue
             if rel == os.path.join("verification", "check_licenses.py"):
+                continue
+            if rel == os.path.join("audit", "compliance_scan.py"):
                 continue
             if name.endswith(SCAN_SUFFIXES) or name in ("LICENSE", "Dockerfile"):
                 for word in COPYLEFT:
@@ -68,12 +67,17 @@ def main():
     inventory = {
         "spdx_license": "MIT",
         "python": "3.12",
-        "dependencies": [],
+        "dependencies": [
+            {"name": "pg8000", "version": "1.31.2", "license": "BSD-3-Clause", "use": "direct database driver"},
+            {"name": "redis", "version": "5.2.1", "license": "MIT", "use": "direct cache client"},
+            {"name": "scramp", "version": "resolved by pip", "license": "MIT-0", "use": "transitive dependency of pg8000"},
+            {"name": "asn1crypto", "version": "resolved by pip", "license": "MIT", "use": "transitive dependency of scramp"},
+        ],
         "imports": sorted(imports),
         "non_stdlib_imports": non_stdlib,
         "copyleft_hits": copyleft_hits,
         "files_scanned": len(files),
-        "conclusion": "stdlib only, no copyleft dependencies",
+        "conclusion": "pinned drivers only, no copyleft dependencies",
     }
     out = os.path.join(root, "verification", "spdx_inventory.json")
     with open(out, "w", encoding="utf-8") as handle:
