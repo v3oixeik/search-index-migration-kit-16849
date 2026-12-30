@@ -38,8 +38,10 @@ class TestLayers(unittest.TestCase):
                          ["doc-001", "doc-011", "doc-021"])
         self.assertAlmostEqual(result["results"][0][1], 9.037525700220097, places=9)
         self.assertTrue(result["all_checks_passed"])
-        self.assertEqual(result["persistence"]["live"], False)
-        self.assertEqual(result["cache_result"]["live"], False)
+        self.assertEqual(result["persistence"]["live"], bool(os.environ.get("PGHOST")))
+        self.assertEqual(result["cache_result"]["live"], bool(os.environ.get("REDIS_HOST")))
+        self.assertEqual(result["db_ok"], bool(os.environ.get("PGHOST")))
+        self.assertEqual(result["cache_ok"], bool(os.environ.get("REDIS_HOST")))
 
     def test_service_digest_stable_and_cli_codes(self):
         from search_migrate.service import run_search_migration
@@ -114,14 +116,29 @@ class TestLayers(unittest.TestCase):
         from search_migrate.db_store import health_check_db, persist_index
         from search_migrate.migrate import build_v2
         index = build_v2(self.docs[:3], self.syn)
-        self.assertEqual(persist_index(index), {"live": False, "docs": 0, "postings": 0,
-                                                "shards": 0, "facets": 0, "synonyms": 0})
-        self.assertFalse(health_check_db())
-        self.assertFalse(cache_health())
-        self.assertEqual(cache_stats(), {"live": False, "total_commands_processed": 0})
-        out = cache_search_result("offline-key", [["a", 1.0]], ttl=60)
-        self.assertFalse(out["live"])
-        self.assertEqual(get_cached_search("offline-key"), [["a", 1.0]])
+        if os.environ.get("PGHOST"):
+            persisted = persist_index(index)
+            self.assertTrue(persisted["live"])
+            self.assertEqual(persisted["docs"], 3)
+            self.assertTrue(health_check_db())
+        else:
+            self.assertEqual(persist_index(index), {"live": False, "docs": 0, "postings": 0,
+                                                    "shards": 0, "facets": 0, "synonyms": 0})
+            self.assertFalse(health_check_db())
+        if os.environ.get("REDIS_HOST"):
+            self.assertTrue(cache_health())
+            stats = cache_stats()
+            self.assertTrue(stats["live"])
+            self.assertGreaterEqual(stats["total_commands_processed"], 0)
+            out = cache_search_result("offline-key", [["a", 1.0]], ttl=60)
+            self.assertTrue(out["live"])
+            self.assertEqual(get_cached_search("offline-key"), [["a", 1.0]])
+        else:
+            self.assertFalse(cache_health())
+            self.assertEqual(cache_stats(), {"live": False, "total_commands_processed": 0})
+            out = cache_search_result("offline-key", [["a", 1.0]], ttl=60)
+            self.assertFalse(out["live"])
+            self.assertEqual(get_cached_search("offline-key"), [["a", 1.0]])
 
     def test_http_server_real_tcp(self):
         from search_migrate.http_service import create_server, health_payload, make_handler

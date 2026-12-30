@@ -1,9 +1,9 @@
-partial_tokenizer_only: exit=1 rejected=True RESULT passed=41 failed=45 skipped=4 elapsed_s=1.562
-partial_migrate_only: exit=1 rejected=True RESULT passed=54 failed=32 skipped=4 elapsed_s=1.888
-partial_query_only: exit=1 rejected=True RESULT passed=38 failed=48 skipped=4 elapsed_s=1.716
-partial_cli_only: exit=1 rejected=True RESULT passed=44 failed=42 skipped=4 elapsed_s=2.165
-skip_synonym_expansion: exit=1 rejected=True RESULT passed=77 failed=9 skipped=4 elapsed_s=2.655
-constant_digest_shortcut: exit=1 rejected=True RESULT passed=85 failed=1 skipped=4 elapsed_s=2.528
-verify_always_passes: exit=1 rejected=True RESULT passed=84 failed=2 skipped=4 elapsed_s=2.499
+partial_tokenizer_only: exit=1 rejected=True RESULT passed=41 failed=45 skipped=4 elapsed_s=1.524
+partial_migrate_only: exit=1 rejected=True RESULT passed=54 failed=32 skipped=4 elapsed_s=1.768
+partial_query_only: exit=1 rejected=True RESULT passed=38 failed=48 skipped=4 elapsed_s=1.535
+partial_cli_only: exit=1 rejected=True RESULT passed=44 failed=42 skipped=4 elapsed_s=1.946
+skip_synonym_expansion: exit=1 rejected=True RESULT passed=77 failed=9 skipped=4 elapsed_s=2.560
+constant_digest_shortcut: exit=1 rejected=True RESULT passed=85 failed=1 skipped=4 elapsed_s=2.522
+verify_always_passes: exit=1 rejected=True RESULT passed=84 failed=2 skipped=4 elapsed_s=2.481
 NEGATIVE_CONTROLS rejected=7/7
-EXIT 0 ELAPSED_S 15.95
+EXIT 0 ELAPSED_S 15.177
