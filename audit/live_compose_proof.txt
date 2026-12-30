@@ -1,0 +1,65 @@
+# Live Docker Verification Proof (#16849 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'search_migrate', 'entries': ['cli', 'http_service', 'migrate', 'service'], 'total_modules': 20, 'reachable_count': 20, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.031
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+op-db-1 Healthy 
+ Container v3live16849nop-cache-1 Healthy 
+ Image v3live16849nop-verify Building 
+ Image v3live16849nop-verify Built 
+ Container v3live16849nop-cache-1 Waiting 
+ Container v3live16849nop-api-1 Waiting 
+ Container v3live16849nop-db-1 Waiting 
+ Container v3live16849nop-cache-1 Healthy 
+ Container v3live16849nop-api-1 Healthy 
+ Container v3live16849nop-db-1 Healthy 
+ Container v3live16849nop-verify-run-a5affc771a94 Creating 
+ Container v3live16849nop-verify-run-a5affc771a94 Created
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+7
+2261
+- live_redis_proof:
+7
+total_commands_processed:118
+keyspace_hits:7
+keyspace_misses:0
+- tail:
+live16849oracle-db-1 Healthy 
+ Image v3live16849oracle-verify Building 
+ Image v3live16849oracle-verify Built 
+ Container v3live16849oracle-cache-1 Waiting 
+ Container v3live16849oracle-api-1 Waiting 
+ Container v3live16849oracle-db-1 Waiting 
+ Container v3live16849oracle-api-1 Healthy 
+ Container v3live16849oracle-db-1 Healthy 
+ Container v3live16849oracle-cache-1 Healthy 
+ Container v3live16849oracle-verify-run-4870dbe0377f Creating 
+ Container v3live16849oracle-verify-run-4870dbe0377f Created
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+lt-cache-1 Healthy 
+ Container v3live16849alt-db-1 Healthy 
+ Image v3live16849alt-verify Building 
+ Image v3live16849alt-verify Built 
+ Container v3live16849alt-db-1 Waiting 
+ Container v3live16849alt-cache-1 Waiting 
+ Container v3live16849alt-api-1 Waiting 
+ Container v3live16849alt-db-1 Healthy 
+ Container v3live16849alt-api-1 Healthy 
+ Container v3live16849alt-cache-1 Healthy 
+ Container v3live16849alt-verify-run-2d8d2c571ebf Creating 
+ Container v3live16849alt-verify-run-2d8d2c571ebf Created

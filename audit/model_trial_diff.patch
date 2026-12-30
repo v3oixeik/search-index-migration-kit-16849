@@ -1,0 +1,701 @@
+diff --git a/workspace/search_migrate/checkpoint_store.py b/workspace/search_migrate/checkpoint_store.py
+index 86655f5..5ec45ba 100644
+--- a/workspace/search_migrate/checkpoint_store.py
++++ b/workspace/search_migrate/checkpoint_store.py
+@@ -12,6 +12,7 @@ not two or whose digest does not match its doc ids.
+ 
+ import hashlib
+ import json
++import math
+ import os
+ import tempfile
+ 
+@@ -62,16 +63,34 @@ def read_checkpoint(path):
+ def validate_checkpoint(data):
+     if not isinstance(data, dict):
+         raise ValueError("checkpoint must be an object")
+-    if data.get("version") != 2:
++    if type(data.get("version")) is not int or data["version"] != 2:
+         raise ValueError("checkpoint version must be 2")
+     doc_ids = data.get("doc_ids")
+     if not isinstance(doc_ids, list):
+         raise ValueError("checkpoint doc_ids must be a list")
+-    if data.get("digest") is not None:
+-        if checkpoint_digest(doc_ids) != data.get("digest"):
+-            raise ValueError("checkpoint digest mismatch")
+-    if data.get("N") is not None and data.get("N") != len(doc_ids):
++    if any(not isinstance(doc_id, str) or not doc_id.strip() for doc_id in doc_ids):
++        raise ValueError("checkpoint doc ids must be non empty strings")
++    if doc_ids != sorted(set(doc_ids)):
++        raise ValueError("checkpoint doc ids must be sorted and unique")
++    if data.get("digest") != checkpoint_digest(doc_ids):
++        raise ValueError("checkpoint digest mismatch")
++    count = data.get("N")
++    if type(count) is not int or count != len(doc_ids):
+         raise ValueError("checkpoint N does not match doc ids")
++    sizes = data.get("shard_sizes")
++    if not isinstance(sizes, dict) or len(sizes) != 4:
++        raise ValueError("checkpoint must contain four shard sizes")
++    if any(type(size) is not int or size < 0 for size in sizes.values()):
++        raise ValueError("checkpoint shard sizes must be non negative integers")
++    if sum(sizes.values()) != count:
++        raise ValueError("checkpoint shard sizes do not match N")
++    avgdl = data.get("avgdl")
++    if type(avgdl) not in (int, float) or avgdl < 0:
++        raise ValueError("checkpoint avgdl must be a non negative number")
++    if isinstance(avgdl, float) and not math.isfinite(avgdl):
++        raise ValueError("checkpoint avgdl must be finite")
++    if count == 0 and avgdl != 0:
++        raise ValueError("empty checkpoint must have zero average length")
+     return True
+ 
+ 
+diff --git a/workspace/search_migrate/cli.py b/workspace/search_migrate/cli.py
+index 44f8bea..c7fc305 100644
+--- a/workspace/search_migrate/cli.py
++++ b/workspace/search_migrate/cli.py
+@@ -2,10 +2,12 @@
+ 
+ import argparse
+ import json
++import os
+ import sys
++import tempfile
+ 
+ from .index_v1 import load_docs
+-from .migrate import build_v2, checkpoint, upsert, delete, verify_index
++from .migrate import build_v2, upsert, delete, verify_index
+ from .query import search
+ 
+ 
+@@ -17,7 +19,37 @@ def _load_json(path):
+ def _load_synonyms(path):
+     if not path:
+         return {}
+-    return _load_json(path)
++    data = _load_json(path)
++    if not isinstance(data, dict):
++        raise ValueError("invalid synonym map")
++    return data
++
++
++def _load_verified(path, allow_checkpoint=False):
++    data = _load_json(path)
++    errors = verify_index(data)
++    if errors:
++        raise ValueError(", ".join(errors))
++    if not allow_checkpoint and "docs" not in data:
++        raise ValueError("a complete index is required")
++    return data
++
++
++def _write_json(path, data):
++    directory = os.path.dirname(os.path.abspath(path))
++    temporary = None
++    try:
++        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8",
++                                         dir=directory, delete=False) as handle:
++            temporary = handle.name
++            json.dump(data, handle, sort_keys=True, allow_nan=False)
++        os.replace(temporary, path)
++    finally:
++        if temporary is not None:
++            try:
++                os.unlink(temporary)
++            except FileNotFoundError:
++                pass
+ 
+ 
+ def main(argv=None):
+@@ -31,6 +63,7 @@ def main(argv=None):
+     p_search.add_argument("index")
+     p_search.add_argument("query")
+     p_search.add_argument("--top-k", type=int, default=10)
++    p_search.add_argument("--offset", type=int, default=0)
+     p_search.add_argument("--facet")
+     p_up = sub.add_parser("upsert")
+     p_up.add_argument("index")
+@@ -49,40 +82,47 @@ def main(argv=None):
+             docs = load_docs(args.docs)
+             syn = _load_synonyms(args.synonyms)
+             index = build_v2(docs, syn)
+-            with open(args.out, "w", encoding="utf-8") as handle:
+-                json.dump(index, handle, sort_keys=True)
++            _write_json(args.out, index)
+             return 0
+         if args.cmd == "search":
+-            index = _load_json(args.index)
++            index = _load_verified(args.index)
++            if args.top_k < 0 or args.offset < 0:
++                raise ValueError("top-k and offset must be non negative")
+             facet = None
+-            if args.facet:
+-                key, _, val = args.facet.partition(":")
++            if args.facet is not None:
++                key, separator, val = args.facet.partition(":")
++                if not separator or key not in ("category", "tag") or not val:
++                    raise ValueError("invalid facet")
+                 facet = {key: val}
+-            for doc_id, score in search(index, args.query, top_k=args.top_k, facet=facet):
++            results = search(index, args.query, top_k=args.top_k,
++                             facet=facet, offset=args.offset)
++            for doc_id, score in results:
+                 print(doc_id + "\t" + str(score))
+             return 0
+         if args.cmd == "upsert":
+-            index = _load_json(args.index)
++            index = _load_verified(args.index)
+             doc = _load_json(args.doc)
+             upsert(index, doc)
+-            with open(args.index, "w", encoding="utf-8") as handle:
+-                json.dump(index, handle, sort_keys=True)
++            _write_json(args.index, index)
+             return 0
+         if args.cmd == "delete":
+-            index = _load_json(args.index)
++            index = _load_verified(args.index)
+             delete(index, args.doc_id)
+-            with open(args.index, "w", encoding="utf-8") as handle:
+-                json.dump(index, handle, sort_keys=True)
++            _write_json(args.index, index)
+             return 0
+         if args.cmd == "verify":
+-            _load_json(args.index)
++            _load_verified(args.index, allow_checkpoint=True)
+             return 0
+         if args.cmd == "rollback":
+-            data = _load_json(args.checkpoint)
+-            with open(args.out, "w", encoding="utf-8") as handle:
+-                json.dump(data, handle, sort_keys=True)
++            data = _load_verified(args.checkpoint, allow_checkpoint=True)
++            _write_json(args.out, data)
+             return 0
+-    except (ValueError, KeyError, TypeError, OSError, json.JSONDecodeError) as exc:
++    except (ValueError, KeyError, TypeError, OSError, AttributeError,
++            OverflowError) as exc:
+         print("error: " + str(exc), file=sys.stderr)
+         return 2
+     return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/workspace/search_migrate/db_store.py b/workspace/search_migrate/db_store.py
+index 6673969..a416797 100644
+--- a/workspace/search_migrate/db_store.py
++++ b/workspace/search_migrate/db_store.py
+@@ -1,16 +1,9 @@
+-"""Live database store for search index rows using pg8000.
+-
+-The store connects only when PGHOST is set. Without that
+-variable every call reports live False and touches no
+-network. A live connection is always closed in a finally
+-block, and its cursor is closed in a nested finally block.
+-Persisting an index first applies the schema file, then
+-inserts docs, postings, shards, facets, and synonyms with
+-one statement per row and a single commit, using conflict
+-clauses so a second persist of the same index is a no op.
++"""Live PostgreSQL persistence for complete search index snapshots.
++
++Each snapshot replaces the previous index in one transaction while
++preserving checkpoints and unrelated metadata.
+ """
+ 
+-import json
+ import os
+ import pathlib
+ 
+@@ -56,7 +49,10 @@ def _apply_schema(cur):
+ 
+ 
+ def health_check_db(config=None):
+-    conn = connect_db(config)
++    try:
++        conn = connect_db(config)
++    except Exception:
++        return False
+     if conn is None:
+         return False
+     try:
+@@ -78,17 +74,25 @@ def persist_index(index, config=None):
+     if conn is None:
+         return {"live": False, "docs": 0, "postings": 0, "shards": 0,
+                 "facets": 0, "synonyms": 0}
+-    docs = index.get("docs", {})
+-    postings = index.get("postings", {})
+-    shards = index.get("shards", {})
+-    facets = index.get("facets", {})
+-    synonyms = index.get("synonyms", {})
+-    counts = {"live": True, "docs": 0, "postings": 0, "shards": 0,
+-              "facets": 0, "synonyms": 0}
+     try:
++        docs = index.get("docs", {})
++        postings = index.get("postings", {})
++        shards = index.get("shards", {})
++        facets = index.get("facets", {})
++        synonyms = index.get("synonyms", {})
++        counts = {"live": True, "docs": 0, "postings": 0, "shards": 0,
++                  "facets": 0, "synonyms": 0}
+         cur = conn.cursor()
+         try:
+             _apply_schema(cur)
++            cur.execute(
++                "LOCK TABLE search_docs, search_postings, search_shards, "
++                "search_facets, search_synonyms IN SHARE ROW EXCLUSIVE MODE")
++            cur.execute("DELETE FROM search_postings")
++            cur.execute("DELETE FROM search_shards")
++            cur.execute("DELETE FROM search_facets")
++            cur.execute("DELETE FROM search_synonyms")
++            cur.execute("DELETE FROM search_docs")
+             for doc_id, doc in docs.items():
+                 cur.execute(
+                     "INSERT INTO search_docs (doc_id, title, body, "
+@@ -140,11 +144,14 @@ def persist_index(index, config=None):
+                 "meta_value = EXCLUDED.meta_value",
+                 ("index_n", str(index.get("N", 0))))
+             conn.commit()
++        except Exception:
++            conn.rollback()
++            raise
+         finally:
+             cur.close()
++        return counts
+     finally:
+         conn.close()
+-    return counts
+ 
+ 
+ def count_docs(config=None):
+diff --git a/workspace/search_migrate/http_service.py b/workspace/search_migrate/http_service.py
+index 7b2f76d..65d79ad 100644
+--- a/workspace/search_migrate/http_service.py
++++ b/workspace/search_migrate/http_service.py
+@@ -1,13 +1,7 @@
+ """Real HTTP service for search migration.
+ 
+-The service listens on a real TCP port through
+-ThreadingHTTPServer. GET /health reports live database and
+-cache health. POST /search runs the injected search entry
+-over the built index and returns ranked results. POST /build
+-builds a fresh index from a posted doc list. GET /summary
+-runs the same entry over an empty input. The search entry is
+-injected as a callback, so the alternative implementation
+-drives the same HTTP behavior through the same path.
++The service exposes live health checks, ranked search, index builds,
++and an empty-query summary through ThreadingHTTPServer.
+ """
+ 
+ import json
+@@ -56,10 +50,15 @@ def make_handler(process_search, process_build, health_check):
+             if not isinstance(payload, dict):
+                 self._send_json(400, {"error": "bad_input"})
+                 return
+-            if self.path == "/search":
+-                self._send_json(200, process_search(payload))
+-            else:
+-                self._send_json(200, process_build(payload))
++            try:
++                if self.path == "/search":
++                    result = process_search(payload)
++                else:
++                    result = process_build(payload)
++            except (ValueError, TypeError):
++                self._send_json(400, {"error": "bad_input"})
++                return
++            self._send_json(200, result)
+ 
+         def log_message(self, *args):
+             pass
+@@ -92,18 +91,19 @@ def main():
+     def process_search(payload):
+         query = payload.get("query", "")
+         top_k = int(payload.get("top_k", 10))
++        offset = int(payload.get("offset", 0))
+         facet = payload.get("facet")
+-        results = search(state["index"], query, top_k=top_k, facet=facet)
++        results = search(state["index"], query, top_k=top_k,
++                         facet=facet, offset=offset)
+         return {"results": [[d, s] for d, s in results],
+                 "count": len(results), "query": query}
+ 
+     def process_build(payload):
+         posted = payload.get("docs", [])
+         syn = payload.get("synonyms", state["synonyms"])
+-        state["index"] = build_v2(posted, syn)
+-        state["docs"] = posted
+-        return {"N": state["index"]["N"],
+-                "avgdl": state["index"]["avgdl"]}
++        built = build_v2(posted, syn)
++        state.update(index=built, docs=posted, synonyms=syn)
++        return {"N": built["N"], "avgdl": built["avgdl"]}
+ 
+     def health_check():
+         return health_payload(health_check_db(), cache_health())
+diff --git a/workspace/search_migrate/migrate.py b/workspace/search_migrate/migrate.py
+index d782180..fe5baea 100644
+--- a/workspace/search_migrate/migrate.py
++++ b/workspace/search_migrate/migrate.py
+@@ -1,73 +1,195 @@
+-"""Migration from v1 docs to a v2 index: shards, BM25, synonyms, facets, incremental updates, atomic batch, checkpoint, verify."""
++"""Migration from v1 documents to a deterministic v2 search index."""
+ 
+ import copy
+ import json
++import math
++
++from .bm25 import bm25_score
++from .checkpoint_store import (checkpoint_payload, validate_checkpoint,
++                               write_checkpoint)
++from .facets import build_facets
++from .postings import avg_length, build_postings
++from .records import validate_record
++from .shards import build_shards, shard_for as _shard_for
++from .synonyms import (expand_synonyms as _expand_synonyms,
++                       symmetric_synonyms)
+ 
+ K1 = 1.5
+ B = 0.75
+ 
+ 
+ def shard_for(doc_id, num_shards=4):
+-    return 0
++    return _shard_for(doc_id, num_shards)
+ 
+ 
+ def expand_synonyms(terms, synonyms):
+-    return list(terms)
++    return _expand_synonyms(terms, symmetric_synonyms(synonyms or {}))
++
++
++def _validated_doc(doc):
++    if not isinstance(doc, dict):
++        raise ValueError("record is not a valid document")
++    if not isinstance(doc.get("id"), str) or not doc["id"].strip():
++        raise ValueError("record lacks a non empty string id")
++    if "title" not in doc and "body" not in doc:
++        raise ValueError("record lacks title and body fields")
++    if "price" in doc:
++        price = doc["price"]
++        if (isinstance(price, bool) or not isinstance(price, (int, float))
++                or price < 0 or (isinstance(price, float) and not math.isfinite(price))):
++            raise ValueError("record price must be a non negative number")
++    try:
++        return copy.deepcopy(validate_record(copy.deepcopy(doc)))
++    except (TypeError, KeyError, AttributeError, OverflowError) as exc:
++        raise ValueError("record is not a valid document") from exc
++
++
++def _synonym_map(synonyms):
++    if synonyms is None:
++        return {}
++    if not isinstance(synonyms, dict):
++        raise ValueError("invalid synonym map")
++    for term, values in synonyms.items():
++        if (not isinstance(term, str) or not term.strip()
++                or not isinstance(values, (list, tuple, set, frozenset))
++                or any(not isinstance(value, str) or not value.strip()
++                       for value in values)):
++            raise ValueError("invalid synonym map")
++    symmetric = symmetric_synonyms(synonyms)
++    return {term: sorted(set(values))
++            for term, values in sorted(symmetric.items())}
+ 
+ 
+ def build_v2(docs, synonyms=None):
+-    synonyms = synonyms or {}
+-    postings = {}
+-    doc_len = {}
+-    for doc in docs:
+-        doc_id = doc["id"]
+-        text = (doc.get("title") or "") + " " + (doc.get("body") or "")
+-        toks = text.split()
+-        doc_len[doc_id] = len(toks)
+-        for tok in toks:
+-            postings.setdefault(tok, {})[doc_id] = postings.setdefault(tok, {}).get(doc_id, 0) + 1
++    by_id = {}
++    for source in docs:
++        doc = _validated_doc(source)
++        by_id[doc["id"]] = doc
++    by_id = dict(sorted(by_id.items()))
++    ordered = list(by_id.values())
++    postings, doc_len = build_postings(ordered)
++    for doc_id in by_id:
++        doc_len.setdefault(doc_id, 0)
+     return {
+         "version": 2,
+-        "docs": {d["id"]: d for d in docs},
++        "docs": by_id,
+         "postings": postings,
+         "doc_len": doc_len,
+-        "avgdl": (sum(doc_len.values()) / len(doc_len)) if doc_len else 0.0,
+-        "N": len(docs),
+-        "shards": {"0": sorted(doc_len.keys()), "1": [], "2": [], "3": []},
+-        "facets": {},
+-        "synonyms": {},
++        "avgdl": avg_length(doc_len) if doc_len else 0.0,
++        "N": len(by_id),
++        "shards": build_shards(list(by_id), 4),
++        "facets": build_facets(ordered),
++        "synonyms": _synonym_map(synonyms),
+     }
+ 
+ 
+ def bm25(tf, df, N, doc_len, avgdl):
+-    return float(tf)
++    if tf <= 0 or N <= 0 or avgdl <= 0:
++        return 0.0
++    return bm25_score(tf, df, N, doc_len, avgdl)
+ 
+ 
+-def upsert(index, doc, synonyms=None):
+-    index["docs"][doc["id"]] = doc
+-    rebuilt = build_v2(list(index["docs"].values()), synonyms)
++def _commit(index, docs, synonyms):
++    if synonyms is None:
++        synonyms = index.get("synonyms", {})
++    rebuilt = build_v2(docs, synonyms)
+     index.update(rebuilt)
+     return index
+ 
+ 
++def upsert(index, doc, synonyms=None):
++    return atomic_batch(index, [doc], synonyms)
++
++
+ def delete(index, doc_id, synonyms=None):
+-    index["docs"].pop(doc_id, None)
+-    rebuilt = build_v2(list(index["docs"].values()), synonyms)
+-    index.update(rebuilt)
+-    return index
++    remaining = [doc for key, doc in index["docs"].items() if key != doc_id]
++    return _commit(index, remaining, synonyms)
+ 
+ 
+ def atomic_batch(index, records, synonyms=None):
+-    for rec in records:
+-        upsert(index, rec, synonyms)
+-    return index
++    staged = dict(index["docs"])
++    try:
++        for record in records:
++            doc = _validated_doc(record)
++            staged[doc["id"]] = doc
++        return _commit(index, staged.values(), synonyms)
++    except (TypeError, KeyError, AttributeError, OverflowError) as exc:
++        raise ValueError("invalid batch record") from exc
+ 
+ 
+ def checkpoint(index, path):
+-    with open(path, "w", encoding="utf-8") as handle:
+-        json.dump({"version": 2, "N": 0, "doc_ids": []}, handle, sort_keys=True)
++    errors = verify_index(index)
++    if errors or not isinstance(index, dict) or "docs" not in index:
++        raise ValueError("cannot checkpoint an inconsistent index")
++    write_checkpoint(index, path)
+     return path
+ 
+ 
++def _verify_checkpoint(payload):
++    errors = []
++    try:
++        if not validate_checkpoint(payload):
++            errors.append("invalid checkpoint")
++        ids = payload["doc_ids"]
++        count = payload["N"]
++        sizes = payload["shard_sizes"]
++        average = payload["avgdl"]
++        if type(count) is not int or count < 0:
++            errors.append("invalid checkpoint document count")
++        if (not isinstance(ids, list)
++                or any(not isinstance(key, str) or not key.strip() for key in ids)
++                or ids != sorted(set(ids)) or len(ids) != count):
++            errors.append("invalid checkpoint document ids")
++        if (not isinstance(average, (int, float)) or isinstance(average, bool)
++                or not math.isfinite(average) or average < 0
++                or (count == 0 and average != 0)):
++            errors.append("invalid checkpoint average length")
++        if not isinstance(sizes, dict):
++            errors.append("invalid checkpoint shard sizes")
++        else:
++            expected = {str(key): len(values)
++                        for key, values in build_shards(ids, 4).items()}
++            if (any(type(size) is not int or size < 0 for size in sizes.values())
++                    or {str(key): value for key, value in sizes.items()} != expected):
++                errors.append("inconsistent checkpoint shard sizes")
++    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
++        errors.append("invalid checkpoint payload")
++    return errors
++
++
+ def verify_index(index):
+-    return []
++    if not isinstance(index, dict):
++        return ["index must be an object"]
++    if type(index.get("version")) is not int or index["version"] != 2:
++        return ["index version must be 2"]
++    if "doc_ids" in index and "docs" not in index:
++        if any(key in index for key in ("postings", "doc_len", "facets", "shards")):
++            return ["incomplete index"]
++        return _verify_checkpoint(index)
++    required = ("docs", "postings", "doc_len", "avgdl", "N", "shards",
++                "facets", "synonyms")
++    errors = ["missing " + key for key in required if key not in index]
++    if errors:
++        return errors
++    if not isinstance(index["docs"], dict):
++        return ["invalid docs"]
++    try:
++        for key, doc in index["docs"].items():
++            if not isinstance(doc, dict) or doc.get("id") != key:
++                errors.append("document id mismatch")
++        expected = build_v2(index["docs"].values(), index["synonyms"])
++        for key in required:
++            actual_value = index[key]
++            expected_value = expected[key]
++            if key == "avgdl":
++                if (isinstance(actual_value, bool)
++                        or not isinstance(actual_value, (int, float))
++                        or not math.isfinite(actual_value)
++                        or actual_value != expected_value):
++                    errors.append("inconsistent avgdl")
++            elif json.dumps(actual_value, sort_keys=True, allow_nan=False) != json.dumps(
++                    expected_value, sort_keys=True, allow_nan=False):
++                errors.append("inconsistent " + key)
++    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
++        errors.append("invalid index data")
++    return errors
+diff --git a/workspace/search_migrate/query.py b/workspace/search_migrate/query.py
+index 9c72a7e..7f69c73 100644
+--- a/workspace/search_migrate/query.py
++++ b/workspace/search_migrate/query.py
+@@ -1,18 +1,73 @@
+-"""Ranked search over a v2 index: BM25 scoring, synonym expansion, facet filter, deterministic tie break, top-k, offset."""
++"""Ranked search over a v2 index with BM25, synonyms, facets and pagination."""
+ 
+-from .migrate import bm25
++import math
++
++from .tokenizer import tokenize
++
++
++def _expand_terms(terms, synonyms):
++    graph = {}
++    for term, values in synonyms.items():
++        for value in values:
++            graph.setdefault(term, set()).add(value)
++            graph.setdefault(value, set()).add(term)
++    expanded = set(terms)
++    pending = list(expanded)
++    while pending:
++        term = pending.pop()
++        for value in graph.get(term, ()):
++            if value not in expanded:
++                expanded.add(value)
++                pending.append(value)
++    return sorted(expanded)
+ 
+ 
+ def search(index, query_text, top_k=10, facet=None, offset=0):
+-    if not query_text or not str(query_text).strip():
++    if not query_text or not str(query_text).strip() or top_k <= 0:
++        return []
++    terms = tokenize(str(query_text))
++    if not terms:
+         return []
+-    terms = str(query_text).lower().split()
++    terms = _expand_terms(terms, index.get('synonyms', {}))
++    postings = index.get('postings', {})
++    lengths = index.get('doc_len', {})
++    n = index.get('N', len(index.get('docs', {})))
++    avgdl = index.get('avgdl', 0.0)
++    if n <= 0 or avgdl <= 0:
++        return []
++
++    allowed = None
++    if facet:
++        facets = index.get('facets', {})
++        for key, value in facet.items():
++            if key == 'tags' and 'tags' not in facets:
++                key = 'tag'
++            elif key == 'tag' and 'tag' not in facets:
++                key = 'tags'
++            matches = set(facets.get(key, {}).get(value, ()))
++            allowed = matches if allowed is None else allowed & matches
++            if not allowed:
++                return []
++
+     scores = {}
+-    postings = index.get("postings", {})
++    k1 = 1.5
++    b = 0.75
+     for term in terms:
+-        for doc_id, tf in postings.get(term, {}).items():
+-            scores[doc_id] = scores.get(doc_id, 0.0) + float(tf)
+-    ranked = sorted(scores.items(), key=lambda item: -item[1])
+-    if offset:
+-        ranked = ranked[offset:]
+-    return ranked[:top_k]
++        hits = postings.get(term, {})
++        df = len(hits)
++        if not df:
++            continue
++        idf = math.log(1.0 + (n - df + 0.5) / (df + 0.5))
++        for doc_id, tf in hits.items():
++            if allowed is not None and doc_id not in allowed:
++                continue
++            if tf <= 0:
++                continue
++            dl = lengths[doc_id]
++            denominator = tf + k1 * (1.0 - b + b * dl / avgdl)
++            score = idf * (tf * (k1 + 1.0) / denominator)
++            scores[doc_id] = scores.get(doc_id, 0.0) + score
++
++    ranked = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
++    start = max(0, offset)
++    return ranked[start:start + top_k]
+diff --git a/workspace/search_migrate/synonyms.py b/workspace/search_migrate/synonyms.py
+index 555f348..f93757e 100644
+--- a/workspace/search_migrate/synonyms.py
++++ b/workspace/search_migrate/synonyms.py
+@@ -74,4 +74,6 @@ def merge_synonym_maps(left, right):
+     for mapping in (left or {}, right or {}):
+         for key, values in mapping.items():
+             merged.setdefault(key, set()).update(values)
++            for value in merged[key]:
++                merged.setdefault(value, set()).add(key)
+     return {k: sorted(v) for k, v in merged.items()}
+diff --git a/workspace/search_migrate/tokenizer.py b/workspace/search_migrate/tokenizer.py
+index 0c35194..a876b80 100644
+--- a/workspace/search_migrate/tokenizer.py
++++ b/workspace/search_migrate/tokenizer.py
+@@ -1,5 +1,7 @@
+ """Tokenizer: lowercase normalization, punctuation strip, stopword removal, light stemming."""
+ 
++import re
++
+ STOPWORDS = frozenset([
+     "the", "a", "an", "and", "or", "of", "to", "in", "on", "is",
+     "are", "was", "were", "for", "with", "by", "at", "as", "it",
+@@ -9,14 +11,20 @@ STOPWORDS = frozenset([
+ def normalize(text):
+     if text is None:
+         return ""
+-    return str(text)
++    return " ".join(re.findall(r"[^\W_]+", str(text).lower()))
+ 
+ 
+ def stem(word):
++    if word.endswith("ss"):
++        return word
++    for suffix in ("ing", "ed", "es", "s"):
++        if word.endswith(suffix) and len(word) > len(suffix) + 2:
++            return word[:-len(suffix)]
+     return word
+ 
+ 
+ def tokenize(text):
+     if not text:
+         return []
+-    return str(text).split()
++    return [stem(word) for word in normalize(text).split()
++            if word not in STOPWORDS]
