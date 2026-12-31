@@ -7,5 +7,5 @@ SKIP test_live_integration.py::test_live_db_persist_and_count (suite_test_live_i
 SKIP test_live_integration.py::test_live_db_tables_present (suite_test_live_integration_oracle.TestLiveIntegration.test_live_db_tables_present)
 SKIP test_live_integration.py::test_live_http_end_to_end (suite_test_live_integration_oracle.TestLiveIntegration.test_live_http_end_to_end)
 SKIP test_live_integration.py::test_live_redis_keys_ttl_and_stats (suite_test_live_integration_oracle.TestLiveIntegration.test_live_redis_keys_ttl_and_stats)
-RESULT passed=86 failed=0 skipped=4 elapsed_s=2.600
-EXIT 0 ELAPSED_S 2.685
+RESULT passed=86 failed=0 skipped=4 elapsed_s=3.304
+EXIT 0 ELAPSED_S 3.421

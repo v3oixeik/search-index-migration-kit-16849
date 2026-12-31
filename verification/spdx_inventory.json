@@ -27,7 +27,7 @@
       "version": "resolved by pip"
     }
   ],
-  "files_scanned": 91,
+  "files_scanned": 95,
   "imports": [
     "argparse",
     "ast",

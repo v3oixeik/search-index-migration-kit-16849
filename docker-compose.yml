@@ -18,7 +18,7 @@ services:
     networks:
       - search_net
   cache:
-    image: redis:7.2-alpine
+    image: redis:7.2.4-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -40,8 +40,8 @@ services:
       REDIS_PORT: "6379"
       API_PORT: "8080"
       PYTHONPATH: /workspace/workspace
-    ports:
-      - "8080:8080"
+    volumes:
+      - ./workspace:/workspace/workspace:ro
     depends_on:
       db:
         condition: service_healthy
