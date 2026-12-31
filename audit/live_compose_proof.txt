@@ -10,18 +10,25 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-op-db-1 Healthy 
- Container v3live16849nop-cache-1 Healthy 
- Image v3live16849nop-verify Building 
- Image v3live16849nop-verify Built 
+p-cache-1 Healthy 
+ Container v3live16849nop-db-1 Waiting 
  Container v3live16849nop-cache-1 Waiting 
  Container v3live16849nop-api-1 Waiting 
- Container v3live16849nop-db-1 Waiting 
- Container v3live16849nop-cache-1 Healthy 
  Container v3live16849nop-api-1 Healthy 
+ Container v3live16849nop-cache-1 Healthy 
  Container v3live16849nop-db-1 Healthy 
- Container v3live16849nop-verify-run-a5affc771a94 Creating 
- Container v3live16849nop-verify-run-a5affc771a94 Created
+ Container v3live16849nop-verify-run-1a7ad5bc409f Creating 
+ Container v3live16849nop-verify-run-1a7ad5bc409f Created
+--- STDOUT ---
+ite_test_query_workspace.TestQuery.test_ranking_matches_exact_bm25)
+FAIL test_query.py::test_synonym_recall (suite_test_query_workspace.TestQuery.test_synonym_recall)
+FAIL test_query.py::test_tie_break_doc_id_ascending (suite_test_query_workspace.TestQuery.test_tie_break_doc_id_ascending)
+FAIL test_tokenizer.py::test_normalize_lowercases_and_strips_punctuation (suite_test_tokenizer_workspace.TestTokenizer.test_normalize_lowercases_and_strips_punctuation)
+FAIL test_tokenizer.py::test_stem_suffixes (suite_test_tokenizer_workspace.TestTokenizer.test_stem_suffixes)
+FAIL test_tokenizer.py::test_stopwords_dropped (suite_test_tokenizer_workspace.TestTokenizer.test_stopwords_dropped)
+FAIL test_tokenizer.py::test_tokenize_full_sentence (suite_test_tokenizer_workspace.TestTokenizer.test_tokenize_full_sentence)
+FAIL test_tokenizer.py::test_tokenize_stems_query_terms (suite_test_tokenizer_workspace.TestTokenizer.test_tokenize_stems_query_terms)
+RESULT passed=38 failed=52 skipped=0 elapsed_s=10.108
 
 ## Oracle Reference Solution
 - runner: live_docker_compose
@@ -31,35 +38,57 @@ op-db-1 Healthy
 2261
 - live_redis_proof:
 7
-total_commands_processed:118
+total_commands_processed:124
 keyspace_hits:7
 keyspace_misses:0
 - tail:
-live16849oracle-db-1 Healthy 
- Image v3live16849oracle-verify Building 
- Image v3live16849oracle-verify Built 
+live16849oracle-cache-1 Running 
+ Container v3live16849oracle-db-1 Waiting 
+ Container v3live16849oracle-cache-1 Waiting 
+ Container v3live16849oracle-cache-1 Healthy 
+ Container v3live16849oracle-db-1 Healthy 
+ Container v3live16849oracle-db-1 Waiting 
  Container v3live16849oracle-cache-1 Waiting 
  Container v3live16849oracle-api-1 Waiting 
- Container v3live16849oracle-db-1 Waiting 
- Container v3live16849oracle-api-1 Healthy 
  Container v3live16849oracle-db-1 Healthy 
+ Container v3live16849oracle-api-1 Healthy 
  Container v3live16849oracle-cache-1 Healthy 
- Container v3live16849oracle-verify-run-4870dbe0377f Creating 
- Container v3live16849oracle-verify-run-4870dbe0377f Created
+ Container v3live16849oracle-verify-run-3cce027f4be5 Creating 
+ Container v3live16849oracle-verify-run-3cce027f4be5 Created
+--- STDOUT ---
+doc-001	5.971029632193472
+doc-001	5.971029632193472
+doc-001	6.786729020859621
+doc-011	6.786729020859621
+doc-021	6.786729020859621
+live-ccb9a7e7-a	0.26045936684850657
+live-ccb9a7e7-b	0.26045936684850657
+RESULT passed=90 failed=0 skipped=0 elapsed_s=18.945
 
 ## Alternative Independent Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-lt-cache-1 Healthy 
- Container v3live16849alt-db-1 Healthy 
- Image v3live16849alt-verify Building 
- Image v3live16849alt-verify Built 
+ive16849alt-db-1 Running 
+ Container v3live16849alt-cache-1 Running 
  Container v3live16849alt-db-1 Waiting 
  Container v3live16849alt-cache-1 Waiting 
+ Container v3live16849alt-db-1 Healthy 
+ Container v3live16849alt-cache-1 Healthy 
+ Container v3live16849alt-cache-1 Waiting 
  Container v3live16849alt-api-1 Waiting 
+ Container v3live16849alt-db-1 Waiting 
+ Container v3live16849alt-cache-1 Healthy 
  Container v3live16849alt-db-1 Healthy 
  Container v3live16849alt-api-1 Healthy 
- Container v3live16849alt-cache-1 Healthy 
- Container v3live16849alt-verify-run-2d8d2c571ebf Creating 
- Container v3live16849alt-verify-run-2d8d2c571ebf Created
+ Container v3live16849alt-verify-run-88547ca20db7 Creating 
+ Container v3live16849alt-verify-run-88547ca20db7 Created
+--- STDOUT ---
+doc-001	5.971029632193472
+doc-001	5.971029632193472
+doc-001	6.786729020859621
+doc-011	6.786729020859621
+doc-021	6.786729020859621
+live-a8f63b38-a	0.26045936684850657
+live-a8f63b38-b	0.26045936684850657
+RESULT passed=90 failed=0 skipped=0 elapsed_s=11.076
